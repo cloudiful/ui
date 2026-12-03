@@ -40,6 +40,8 @@ export interface AppShellProps {
   collapsed?: boolean;
   defaultCollapsed?: boolean;
   mobileDismissible?: boolean;
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
   onCollapsedChange?: (collapsed: boolean) => void;
   renderLink?: (
     item: NavItem,
@@ -67,14 +69,19 @@ export function AppShell({
   collapsed: controlledCollapsed,
   defaultCollapsed = false,
   mobileDismissible = true,
+  mobileOpen: controlledMobileOpen,
+  onMobileOpenChange,
   onCollapsedChange,
   renderLink,
 }: AppShellProps) {
   const [uncontrolledCollapsed, setCollapsed] = useState(defaultCollapsed);
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
-  const [open, setMobileOpen] = useState(false);
+  const [uncontrolledMobileOpen, setMobileOpen] = useState(false);
+  const open = controlledMobileOpen ?? uncontrolledMobileOpen;
   const setOpen = (next: boolean) => {
-    if (next || mobileDismissible) setMobileOpen(next);
+    if (!next && !mobileDismissible) return;
+    if (controlledMobileOpen === undefined) setMobileOpen(next);
+    onMobileOpenChange?.(next);
   };
   const id = useId();
   const zh = locale.startsWith('zh');
