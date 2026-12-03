@@ -39,6 +39,7 @@ export interface AppShellProps {
   labels?: Partial<AppShellLabels>;
   collapsed?: boolean;
   defaultCollapsed?: boolean;
+  mobileDismissible?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   renderLink?: (
     item: NavItem,
@@ -65,12 +66,16 @@ export function AppShell({
   labels,
   collapsed: controlledCollapsed,
   defaultCollapsed = false,
+  mobileDismissible = true,
   onCollapsedChange,
   renderLink,
 }: AppShellProps) {
   const [uncontrolledCollapsed, setCollapsed] = useState(defaultCollapsed);
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
-  const [open, setOpen] = useState(false);
+  const [open, setMobileOpen] = useState(false);
+  const setOpen = (next: boolean) => {
+    if (next || mobileDismissible) setMobileOpen(next);
+  };
   const id = useId();
   const zh = locale.startsWith('zh');
   const text = {
@@ -210,6 +215,12 @@ export function AppShell({
                 data-theme={theme}
                 lang={locale}
                 aria-describedby={undefined}
+                onEscapeKeyDown={(event) => {
+                  if (!mobileDismissible) event.preventDefault();
+                }}
+                onInteractOutside={(event) => {
+                  if (!mobileDismissible) event.preventDefault();
+                }}
               >
                 <Dialog.Title className="cfui-sr-only">{text.nav}</Dialog.Title>
                 <div className="cfui-drawer-heading">
@@ -219,6 +230,7 @@ export function AppShell({
                       type="button"
                       className="cfui-button"
                       aria-label={text.close}
+                      disabled={!mobileDismissible}
                     >
                       <X size={20} />
                     </button>
