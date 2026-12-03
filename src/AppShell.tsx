@@ -39,6 +39,9 @@ export interface AppShellProps {
   labels?: Partial<AppShellLabels>;
   collapsed?: boolean;
   defaultCollapsed?: boolean;
+  mobileDismissible?: boolean;
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
   onCollapsedChange?: (collapsed: boolean) => void;
   renderLink?: (
     item: NavItem,
@@ -65,12 +68,21 @@ export function AppShell({
   labels,
   collapsed: controlledCollapsed,
   defaultCollapsed = false,
+  mobileDismissible = true,
+  mobileOpen: controlledMobileOpen,
+  onMobileOpenChange,
   onCollapsedChange,
   renderLink,
 }: AppShellProps) {
   const [uncontrolledCollapsed, setCollapsed] = useState(defaultCollapsed);
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
-  const [open, setOpen] = useState(false);
+  const [uncontrolledMobileOpen, setMobileOpen] = useState(false);
+  const open = controlledMobileOpen ?? uncontrolledMobileOpen;
+  const setOpen = (next: boolean) => {
+    if (!next && !mobileDismissible) return;
+    if (controlledMobileOpen === undefined) setMobileOpen(next);
+    onMobileOpenChange?.(next);
+  };
   const id = useId();
   const zh = locale.startsWith('zh');
   const text = {
@@ -210,6 +222,12 @@ export function AppShell({
                 data-theme={theme}
                 lang={locale}
                 aria-describedby={undefined}
+                onEscapeKeyDown={(event) => {
+                  if (!mobileDismissible) event.preventDefault();
+                }}
+                onInteractOutside={(event) => {
+                  if (!mobileDismissible) event.preventDefault();
+                }}
               >
                 <Dialog.Title className="cfui-sr-only">{text.nav}</Dialog.Title>
                 <div className="cfui-drawer-heading">
@@ -219,6 +237,7 @@ export function AppShell({
                       type="button"
                       className="cfui-button"
                       aria-label={text.close}
+                      disabled={!mobileDismissible}
                     >
                       <X size={20} />
                     </button>
