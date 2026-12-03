@@ -1,20 +1,23 @@
-export interface StockNavigationItem {
+import type { ReactNode } from 'react';
+
+export interface NavItem {
   key: string;
   label: string;
   href: string;
-  icon: string;
+  icon?: ReactNode;
   group?: string;
-  match: 'exact' | 'prefix';
-  application: string;
+  match?: 'exact' | 'prefix';
 }
 
 export function isSafeHref(href: string): boolean {
   return (
     href.startsWith('/') &&
     !href.startsWith('//') &&
-    !/[\\]/.test(href) &&
+    !/[\\\s]/.test(href) &&
     !Array.from(href).some(
-      (char) => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127,
+      (char) =>
+        char.charCodeAt(0) <= 32 ||
+        (char.charCodeAt(0) >= 127 && char.charCodeAt(0) <= 159),
     )
   );
 }
@@ -24,11 +27,11 @@ export function normalizePath(path: string): string {
 }
 
 export function getActiveItem(
-  items: readonly StockNavigationItem[],
+  items: readonly NavItem[],
   pathname: string,
-): StockNavigationItem | undefined {
+): NavItem | undefined {
   const path = normalizePath(pathname);
-  let active: StockNavigationItem | undefined;
+  let active: NavItem | undefined;
   let length = -1;
   for (const item of items) {
     if (!isSafeHref(item.href)) continue;
