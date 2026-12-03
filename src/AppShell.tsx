@@ -2,22 +2,27 @@ import {
   useId,
   useState,
   type ReactNode,
+  type CSSProperties,
   type AnchorHTMLAttributes,
 } from 'react';
-import { Dialog } from 'radix-ui';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import {
-  getActiveItem,
-  isSafeHref,
-  type StockNavigationItem,
-} from './navigation';
-import { NavigationIcon } from './icons';
+import { getActiveItem, isSafeHref, type NavItem } from './navigation';
 
-export type StockLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
 };
-export interface StockShellProps {
-  items: readonly StockNavigationItem[];
+export interface AppShellLabels {
+  nav: string;
+  open: string;
+  close: string;
+  expand: string;
+  collapse: string;
+  skip: string;
+  loading: string;
+}
+export interface AppShellProps {
+  items: readonly NavItem[];
   pathname: string;
   children: ReactNode;
   brand?: ReactNode;
@@ -30,70 +35,76 @@ export interface StockShellProps {
   error?: ReactNode;
   className?: string;
   contentClassName?: string;
+  style?: CSSProperties;
+  labels?: Partial<AppShellLabels>;
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
   renderLink?: (
-    item: StockNavigationItem,
+    item: NavItem,
     children: ReactNode,
-    anchorProps: StockLinkProps,
+    anchorProps: LinkProps,
   ) => ReactNode;
 }
 
-export function StockShell({
+export function AppShell({
   items,
   pathname,
   children,
-  brand = '韭命',
-  brandHref = '/watchlist',
+  brand,
+  brandHref = '/',
   header,
   footer,
-  locale = 'zh',
+  locale = 'en',
   theme = 'system',
   loading = false,
   error,
   className = '',
   contentClassName = '',
+  style,
+  labels,
+  collapsed: controlledCollapsed,
+  defaultCollapsed = false,
+  onCollapsedChange,
   renderLink,
-}: StockShellProps) {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return (
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem('stock.shell.collapsed') === 'true'
-      );
-    } catch {
-      return false;
-    }
-  });
+}: AppShellProps) {
+  const [uncontrolledCollapsed, setCollapsed] = useState(defaultCollapsed);
+  const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
   const [open, setOpen] = useState(false);
   const id = useId();
   const zh = locale.startsWith('zh');
-  const text = zh
-    ? {
-        nav: '主导航',
-        open: '打开导航',
-        close: '关闭导航',
-        expand: '展开侧栏',
-        collapse: '收起侧栏',
-        skip: '跳至主要内容',
-        loading: '加载中',
-      }
-    : {
-        nav: 'Main navigation',
-        open: 'Open navigation',
-        close: 'Close navigation',
-        expand: 'Expand sidebar',
-        collapse: 'Collapse sidebar',
-        skip: 'Skip to main content',
-        loading: 'Loading',
-      };
+  const text = {
+    ...(zh
+      ? {
+          nav: '主导航',
+          open: '打开导航',
+          close: '关闭导航',
+          expand: '展开侧栏',
+          collapse: '收起侧栏',
+          skip: '跳至主要内容',
+          loading: '加载中',
+        }
+      : {
+          nav: 'Main navigation',
+          open: 'Open navigation',
+          close: 'Close navigation',
+          expand: 'Expand sidebar',
+          collapse: 'Collapse sidebar',
+          skip: 'Skip to main content',
+          loading: 'Loading',
+        }),
+    ...labels,
+  };
   const active = getActiveItem(items, pathname);
   const safeItems = items.filter((item) => isSafeHref(item.href));
   const navigation = (mobile: boolean) => (
-    <nav aria-label={text.nav} className="stock-nav">
+    <nav aria-label={text.nav} className="cfui-nav">
       {safeItems.map((item, index) => {
-        const props: StockLinkProps = {
+        const props: LinkProps = {
           href: item.href,
-          className: 'stock-link',
+          className: 'cfui-link',
           'aria-current': active === item ? 'page' : undefined,
+          'aria-label': item.label,
           title: item.label,
           onClick: (event) => {
             if (
@@ -107,11 +118,19 @@ export function StockShell({
               setOpen(false);
           },
         };
+        const content = (
+          <>
+            <span className="cfui-icon" aria-hidden="true">
+              {item.icon ?? <span className="cfui-icon-fallback">·</span>}
+            </span>
+            <span className="cfui-label">{item.label}</span>
+          </>
+        );
         return (
           <div key={item.key}>
             {item.group &&
               (index === 0 || safeItems[index - 1].group !== item.group) && (
-                <div className="stock-group" title={item.group}>
+                <div className="cfui-group" title={item.group}>
                   {!collapsed || mobile ? (
                     item.group
                   ) : (
@@ -120,61 +139,45 @@ export function StockShell({
                 </div>
               )}
             {renderLink ? (
-              renderLink(
-                item,
-                <>
-                  <NavigationIcon name={item.icon} />
-                  <span className="stock-label">{item.label}</span>
-                </>,
-                props,
-              )
+              renderLink(item, content, props)
             ) : (
-              <a {...props}>
-                <NavigationIcon name={item.icon} />
-                <span className="stock-label">{item.label}</span>
-              </a>
+              <a {...props}>{content}</a>
             )}
           </div>
         );
       })}
     </nav>
   );
-  const brandNode = (
-    <a
-      className="stock-brand"
-      href={isSafeHref(brandHref) ? brandHref : '/watchlist'}
-    >
-      {brand}
+  const brandNode = brand != null && (
+    <a className="cfui-brand" href={isSafeHref(brandHref) ? brandHref : '/'}>
+      <span className="cfui-brand-content">{brand}</span>
     </a>
   );
   return (
     <div
-      className={`stock-shell ${className}`}
+      className={`cfui-shell ${className}`}
+      style={style}
       data-theme={theme}
       data-collapsed={collapsed}
       lang={locale}
     >
-      <a className="stock-skip" href={`#${id}`}>
+      <a className="cfui-skip" href={`#${id}`}>
         {text.skip}
       </a>
-      <aside className="stock-sidebar">
+      <aside className="cfui-sidebar">
         {brandNode}
         {navigation(false)}
-        {footer && <div className="stock-footer">{footer}</div>}
+        {footer && <div className="cfui-footer">{footer}</div>}
         <button
           type="button"
-          className="stock-collapse stock-button"
+          className="cfui-collapse cfui-button"
           title={collapsed ? text.expand : text.collapse}
           aria-label={collapsed ? text.expand : text.collapse}
           aria-expanded={!collapsed}
           onClick={() => {
             const next = !collapsed;
-            setCollapsed(next);
-            try {
-              localStorage.setItem('stock.shell.collapsed', String(next));
-            } catch {
-              void 0;
-            }
+            if (controlledCollapsed === undefined) setCollapsed(next);
+            onCollapsedChange?.(next);
           }}
         >
           {collapsed ? (
@@ -182,38 +185,39 @@ export function StockShell({
           ) : (
             <PanelLeftClose size={18} />
           )}
-          <span className="stock-label">{text.collapse}</span>
+          <span className="cfui-label">
+            {collapsed ? text.expand : text.collapse}
+          </span>
         </button>
       </aside>
-      <div className="stock-body">
-        <header className="stock-header">
+      <div className="cfui-body">
+        <header className="cfui-header" data-empty={header == null}>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger asChild>
               <button
                 type="button"
-                className="stock-mobile-trigger stock-button"
+                className="cfui-mobile-trigger cfui-button"
                 aria-label={text.open}
               >
                 <Menu size={20} />
               </button>
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Overlay className="stock-overlay" />
+              <Dialog.Overlay className="cfui-overlay" />
               <Dialog.Content
-                className="stock-drawer"
+                className="cfui-drawer"
+                style={style}
                 data-theme={theme}
                 lang={locale}
                 aria-describedby={undefined}
               >
-                <Dialog.Title className="stock-sr-only">
-                  {text.nav}
-                </Dialog.Title>
-                <div className="stock-drawer-heading">
+                <Dialog.Title className="cfui-sr-only">{text.nav}</Dialog.Title>
+                <div className="cfui-drawer-heading">
                   {brandNode}
                   <Dialog.Close asChild>
                     <button
                       type="button"
-                      className="stock-button"
+                      className="cfui-button"
                       aria-label={text.close}
                     >
                       <X size={20} />
@@ -221,25 +225,25 @@ export function StockShell({
                   </Dialog.Close>
                 </div>
                 {navigation(true)}
-                {footer && <div className="stock-footer">{footer}</div>}
+                {footer && <div className="cfui-footer">{footer}</div>}
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
-          <div className="stock-header-slot">{header}</div>
+          {header != null && <div className="cfui-header-slot">{header}</div>}
         </header>
         <main
           id={id}
           tabIndex={-1}
-          className={`stock-main ${contentClassName}`}
+          className={`cfui-main ${contentClassName}`}
           aria-busy={loading}
         >
           {loading && (
-            <div className="stock-status" role="status">
+            <div className="cfui-status" role="status">
               {text.loading}…
             </div>
           )}
           {error && (
-            <div className="stock-status" role="alert">
+            <div className="cfui-status" role="alert">
               {error}
             </div>
           )}
