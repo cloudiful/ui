@@ -207,6 +207,59 @@
   justify-content: space-between;
   gap: 12px;
 }
+.cfui-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.cfui-header-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--cfui-ink);
+}
+.cfui-header-navigation {
+  flex: 1;
+  min-width: 0;
+}
+.cfui-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.cfui-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px;
+}
+.cfui-header-link {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: var(--cfui-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.cfui-header-link:hover {
+  background: var(--cfui-line);
+  color: var(--cfui-ink);
+}
+.cfui-header-link[aria-current='page'] {
+  background: var(--cfui-active);
+  color: var(--cfui-accent);
+}
 .cfui-main {
   flex: 1;
   min-height: 0;
