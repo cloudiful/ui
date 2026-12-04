@@ -33,7 +33,21 @@ export function HeaderNav({
   className = '',
 }: HeaderNavProps) {
   return (
-    <nav aria-label={label} className={`cfui-header-nav ${className}`}>
+    <nav
+      aria-label={label}
+      className={`cfui-header-nav ${className}`}
+      onFocusCapture={(event) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest('.cfui-header-link');
+        if (link?.closest('.cfui-header-nav') === event.currentTarget) {
+          link.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest',
+            behavior: 'instant',
+          });
+        }
+      }}
+    >
       {items.map((item) => {
         const children = (
           <>
