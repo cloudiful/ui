@@ -244,6 +244,14 @@
   padding: 4px;
 }
 .cfui-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
   flex-shrink: 0;
   padding: 6px 10px;
   border-radius: 5px;
@@ -257,8 +265,28 @@
   color: var(--cfui-ink);
 }
 .cfui-header-link[aria-current='page'] {
-  background: var(--cfui-active);
-  color: var(--cfui-accent);
+  background: color-mix(
+    in oklab,
+    var(--cfui-tab-accent, var(--cfui-accent)) 10%,
+    transparent
+  );
+  color: var(--cfui-tab-accent, var(--cfui-accent));
+}
+.cfui-header-nav .cfui-header-link:focus-visible {
+  outline: 2px solid var(--cfui-tab-accent, var(--cfui-accent));
+  outline-offset: 2px;
+}
+.cfui-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+.cfui-header-icon > svg {
+  width: 16px;
+  height: 16px;
 }
 .cfui-main {
   flex: 1;

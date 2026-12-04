@@ -2,14 +2,23 @@ import { Fragment, type ReactNode } from 'react';
 import type { LinkProps } from './AppShell';
 import { isSafeHref, type NavItem } from './navigation';
 
-export type HeaderNavItem = Pick<NavItem, 'key' | 'label' | 'href'>;
+type HeaderNavLinkItem = Pick<NavItem, 'key' | 'label' | 'href' | 'icon'> & {
+  onSelect?: never;
+};
+
+export type HeaderNavItem =
+  | HeaderNavLinkItem
+  | (Pick<NavItem, 'key' | 'label' | 'icon'> & {
+      href?: never;
+      onSelect: () => void;
+    });
 
 export interface HeaderNavProps {
   items: readonly HeaderNavItem[];
   activeKey?: string | null;
   label: string;
   renderLink?: (
-    item: HeaderNavItem,
+    item: HeaderNavLinkItem,
     children: ReactNode,
     props: LinkProps,
   ) => ReactNode;
@@ -25,24 +34,46 @@ export function HeaderNav({
 }: HeaderNavProps) {
   return (
     <nav aria-label={label} className={`cfui-header-nav ${className}`}>
-      {items
-        .filter((item) => isSafeHref(item.href))
-        .map((item) => {
-          const props: LinkProps = {
-            href: item.href,
-            className: 'cfui-header-link',
-            'aria-current': item.key === activeKey ? 'page' : undefined,
-          };
+      {items.map((item) => {
+        const children = (
+          <>
+            {item.icon != null && (
+              <span className="cfui-header-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+            )}
+            {item.label}
+          </>
+        );
+        const commonProps = {
+          className: 'cfui-header-link',
+          'aria-current':
+            item.key === activeKey ? ('page' as const) : undefined,
+        };
+        if (item.href !== undefined) {
+          if (!isSafeHref(item.href)) return null;
+          const props: LinkProps = { ...commonProps, href: item.href };
           return (
             <Fragment key={item.key}>
               {renderLink ? (
-                renderLink(item, item.label, props)
+                renderLink(item, children, props)
               ) : (
-                <a {...props}>{item.label}</a>
+                <a {...props}>{children}</a>
               )}
             </Fragment>
           );
-        })}
+        }
+        return (
+          <button
+            key={item.key}
+            type="button"
+            {...commonProps}
+            onClick={item.onSelect}
+          >
+            {children}
+          </button>
+        );
+      })}
     </nav>
   );
 }
