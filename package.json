@@ -7,7 +7,9 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
     "./table": "./src/table/index.ts",
-    "./table.css": "./src/table/styles.css"
+    "./table.css": "./src/table/styles.css",
+    "./filter": "./src/filter/index.ts",
+    "./filter.css": "./src/filter/styles.css"
   },
   "files": [
     "src"
@@ -15,7 +17,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "build": "bun build src/index.ts src/table/index.ts --external @tanstack/react-table --outdir dist --target browser --external react --external react-dom --external lucide-react --external @radix-ui/react-dialog"
+    "build": "bun build src/index.ts src/table/index.ts src/filter/index.ts --external @tanstack/react-table --outdir dist --target browser --external react --external react-dom --external lucide-react --external @radix-ui/react-dialog"
   },
   "peerDependenciesMeta": {
     "@tanstack/react-table": { "optional": true }
