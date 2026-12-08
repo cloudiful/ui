@@ -381,10 +381,14 @@
 .cfui-skip:focus {
   transform: translateY(0);
 }
-.cfui-shell :focus-visible,
-.cfui-drawer :focus-visible {
+:where(.cfui-shell, .cfui-drawer)
+  :is(.cfui-skip, .cfui-brand, .cfui-link, .cfui-button):focus-visible {
   outline: 2px solid var(--cfui-accent);
   outline-offset: 2px;
+}
+.cfui-main:focus-visible {
+  outline: 2px solid var(--cfui-accent);
+  outline-offset: -3px;
 }
 @media (max-width: 767px) {
   .cfui-sidebar {
