@@ -51,14 +51,14 @@
   .cfui-table-summary { margin-inline-end: auto; }
   .cfui-table-pages, .cfui-table-page, .cfui-table-size { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .cfui-table-size { gap: 8px; }
-  .cfui-table-pagination button, .cfui-table-pagination select { font: inherit; color: inherit; background: var(--cfui-table-bg); border: 1px solid var(--cfui-table-line); border-radius: 4px; min-height: 32px; padding: 4px 8px; }
-  .cfui-table-pagination button:not(:disabled) { cursor: pointer; }
-  .cfui-table-pagination button:not(:disabled):hover { background: var(--cfui-table-hover); }
-  .cfui-table-pagination button[aria-current='page'] { font-weight: 700; border-color: currentColor; }
-  .cfui-table-pagination :disabled { opacity: 0.5; cursor: not-allowed; }
-  .cfui-table-container :focus-visible, .cfui-table-pagination :focus-visible { outline: 2px solid var(--cfui-table-focus); outline-offset: -2px; }
+  .cfui-table-pages > button, .cfui-table-page > button, .cfui-table-size > select { font: inherit; color: inherit; background: var(--cfui-table-bg); border: 1px solid var(--cfui-table-line); border-radius: 4px; min-height: 32px; padding: 4px 8px; }
+  .cfui-table-pages > button:not(:disabled), .cfui-table-page > button:not(:disabled) { cursor: pointer; }
+  .cfui-table-pages > button:not(:disabled):hover, .cfui-table-page > button:not(:disabled):hover { background: var(--cfui-table-hover); }
+  .cfui-table-pages > button[aria-current='page'], .cfui-table-page > button[aria-current='page'] { font-weight: 700; border-color: currentColor; }
+  .cfui-table-pages > button:disabled, .cfui-table-page > button:disabled, .cfui-table-size > select:disabled { opacity: 0.5; cursor: not-allowed; }
+  .cfui-table-pages > button:focus-visible, .cfui-table-page > button:focus-visible, .cfui-table-size > select:focus-visible { outline: 2px solid var(--cfui-table-focus); outline-offset: -2px; }
   .cfui-table-page-status { color: var(--cfui-table-muted); }
   @media (forced-colors: active) {
-    .cfui-table-container :focus-visible, .cfui-table-pagination :focus-visible { outline-color: Highlight; }
+    .cfui-table-pages > button:focus-visible, .cfui-table-page > button:focus-visible, .cfui-table-size > select:focus-visible { outline-color: Highlight; }
   }
 }
