@@ -36,13 +36,14 @@ export function DataTableView<TFeatures extends TableFeatures, TData extends Row
   table, label, emptyContent, busy = false, density = 'default', theme = 'system',
   className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, leadingColumn, renderDetail, detailCellProps, colGroup,
 }: DataTableViewProps<TFeatures, TData>) {
+  const { className: tableClassName, ...nativeTableProps } = tableProps ?? {};
   const rows = table.getRowModel().rows;
   const headerGroups = table.getHeaderGroups();
   const visibleLeafCount = table.getAllLeafColumns().filter(column => column_getIsVisible(column)).length;
   const bodyColumnCount = Math.max(1, visibleLeafCount + (leadingColumn ? 1 : 0));
   return (
     <div className={`cfui-table-container ${className}`} data-density={density} data-theme={theme}>
-      <table {...tableProps} className={`cfui-table ${tableProps?.className ?? ''}`} aria-label={label} aria-busy={busy}>
+      <table className={`cfui-table ${tableClassName ?? ''}`} aria-label={label} aria-busy={busy} {...nativeTableProps}>
         {colGroup}
         <thead>
           {headerGroups.map((group, groupIndex) => (
