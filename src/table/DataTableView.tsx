@@ -1,6 +1,6 @@
 import { row_getVisibleCells, column_getIsVisible } from '@tanstack/react-table/static-functions';
 import type { Cell, Header, ReactTable, Row, RowData, TableFeatures } from '@tanstack/react-table';
-import { Fragment, type HTMLAttributes, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
+import { Fragment, type HTMLAttributes, type ReactElement, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
 
 export type TableDensity = 'default' | 'compact';
 export type TableTheme = 'light' | 'dark' | 'system';
@@ -12,6 +12,10 @@ export interface DataTableLeadingColumn<TFeatures extends TableFeatures, TData e
   headerProps?: NativeTableProps<Omit<ThHTMLAttributes<HTMLTableCellElement>, 'colSpan' | 'rowSpan'>>;
   cellProps?: (row: Row<TFeatures, TData>) => NativeTableProps<Omit<TdHTMLAttributes<HTMLTableCellElement>, 'colSpan' | 'rowSpan'>>;
 }
+
+export type DataTableRowWrapper<TFeatures extends TableFeatures, TData extends RowData> = (
+  row: Row<TFeatures, TData>, rowElement: ReactElement<HTMLAttributes<HTMLTableRowElement>, 'tr'>,
+) => ReactNode;
 
 export interface DataTableViewProps<TFeatures extends TableFeatures, TData extends RowData> {
   table: ReactTable<TFeatures, TData>;
@@ -26,6 +30,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
   renderHeader?: (header: Header<TFeatures, TData>) => ReactNode;
   cellProps?: (cell: Cell<TFeatures, TData>) => NativeTableProps<TdHTMLAttributes<HTMLTableCellElement>>;
   rowProps?: (row: Row<TFeatures, TData>) => NativeTableProps<HTMLAttributes<HTMLTableRowElement>>;
+  wrapRow?: DataTableRowWrapper<TFeatures, TData>;
   leadingColumn?: DataTableLeadingColumn<TFeatures, TData>;
   renderDetail?: (row: Row<TFeatures, TData>) => ReactNode;
   detailCellProps?: (row: Row<TFeatures, TData>) => NativeTableProps<Omit<TdHTMLAttributes<HTMLTableCellElement>, 'colSpan' | 'rowSpan'>>;
@@ -34,7 +39,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
 
 export function DataTableView<TFeatures extends TableFeatures, TData extends RowData>({
   table, label, emptyContent, busy = false, density = 'default', theme = 'system',
-  className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, leadingColumn, renderDetail, detailCellProps, colGroup,
+  className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, wrapRow, leadingColumn, renderDetail, detailCellProps, colGroup,
 }: DataTableViewProps<TFeatures, TData>) {
   const { className: tableClassName, ...nativeTableProps } = tableProps ?? {};
   const rows = table.getRowModel().rows;
@@ -63,14 +68,17 @@ export function DataTableView<TFeatures extends TableFeatures, TData extends Row
           {rows.length ? rows.map(row => {
             const detail = renderDetail?.(row);
             const showDetail = detail !== null && detail !== undefined && typeof detail !== 'boolean';
+            const rowElement = (
+              <tr {...rowProps?.(row)}>
+                {leadingColumn && <td {...leadingColumn.cellProps?.(row)}>{leadingColumn.cell(row)}</td>}
+                {row_getVisibleCells(row).map(cell => (
+                  <td key={cell.id} {...cellProps?.(cell)}><table.FlexRender cell={cell} /></td>
+                ))}
+              </tr>
+            );
             return (
               <Fragment key={row.id}>
-                <tr {...rowProps?.(row)}>
-                  {leadingColumn && <td {...leadingColumn.cellProps?.(row)}>{leadingColumn.cell(row)}</td>}
-                  {row_getVisibleCells(row).map(cell => (
-                    <td key={cell.id} {...cellProps?.(cell)}><table.FlexRender cell={cell} /></td>
-                  ))}
-                </tr>
+                {wrapRow ? wrapRow(row, rowElement) : rowElement}
                 {showDetail && (
                   <tr><td {...detailCellProps?.(row)} colSpan={bodyColumnCount}>{detail}</td></tr>
                 )}
