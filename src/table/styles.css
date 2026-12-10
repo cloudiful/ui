@@ -40,7 +40,7 @@
   .cfui-table-pagination[data-theme='light'] { color-scheme: light; }
   .cfui-table-container { min-width: 0; max-width: 100%; overflow-x: auto; }
   .cfui-table { width: 100%; border-collapse: collapse; background: var(--cfui-table-bg); font: inherit; color: inherit; }
-  .cfui-table th { background: var(--cfui-table-head); font-weight: 600; height: 40px; text-align: start; }
+  .cfui-table th { background: var(--cfui-table-head); font-weight: 600; height: 40px; text-align: start; white-space: nowrap; }
   .cfui-table th, .cfui-table td { box-sizing: border-box; padding: 8px; border-bottom: 1px solid var(--cfui-table-line); }
   .cfui-table tbody tr:hover { background: var(--cfui-table-hover); }
   .cfui-table .cfui-table-empty { padding: 32px 16px; text-align: center; color: var(--cfui-table-muted); }
