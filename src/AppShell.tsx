@@ -59,7 +59,7 @@ export function AppShell({
   header,
   footer,
   locale = 'en',
-  theme = 'system',
+  theme = 'dark',
   loading = false,
   error,
   className = '',

@@ -24,7 +24,7 @@ export function FilterBar({
   children,
   actions,
   advanced,
-  theme = 'system',
+  theme = 'dark',
   className = '',
 }: FilterBarProps) {
   const panelId = useId();

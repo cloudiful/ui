@@ -38,7 +38,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
 }
 
 export function DataTableView<TFeatures extends TableFeatures, TData extends RowData>({
-  table, label, emptyContent, busy = false, density = 'default', theme = 'system',
+  table, label, emptyContent, busy = false, density = 'default', theme = 'dark',
   className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, wrapRow, leadingColumn, renderDetail, detailCellProps, colGroup,
 }: DataTableViewProps<TFeatures, TData>) {
   const { className: tableClassName, ...nativeTableProps } = tableProps ?? {};

@@ -1,3 +1,15 @@
+:root {
+  --cfui-bg: #141820;
+  --cfui-side: #191e27;
+  --cfui-ink: #e0e6ef;
+  --cfui-muted: #99a5b8;
+  --cfui-line: #2b3340;
+  --cfui-active: #253650;
+  --cfui-accent: #9bbcff;
+  --cfui-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cfui-radius: 5px;
+  --cfui-accent-ink: #0b1220;
+}
 .cfui-shell,
 .cfui-drawer {
   box-sizing: border-box;
@@ -9,35 +21,30 @@
   --cfui-active: #e7eefb;
   --cfui-accent: #315fa8;
   color: var(--cfui-ink);
-  font:
-    13px/1.5 system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font: 13px/1.5 var(--cfui-font-sans);
   color-scheme: light;
 }
 .cfui-shell[data-theme='dark'],
 .cfui-drawer[data-theme='dark'] {
-  --cfui-bg: #141820;
-  --cfui-side: #191e27;
-  --cfui-ink: #e0e6ef;
-  --cfui-muted: #99a5b8;
-  --cfui-line: #2b3340;
-  --cfui-active: #253650;
-  --cfui-accent: #9bbcff;
+  --cfui-bg: inherit;
+  --cfui-side: inherit;
+  --cfui-ink: inherit;
+  --cfui-muted: inherit;
+  --cfui-line: inherit;
+  --cfui-active: inherit;
+  --cfui-accent: inherit;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   .cfui-shell[data-theme='system'],
   .cfui-drawer[data-theme='system'] {
-    --cfui-bg: #141820;
-    --cfui-side: #191e27;
-    --cfui-ink: #e0e6ef;
-    --cfui-muted: #99a5b8;
-    --cfui-line: #2b3340;
-    --cfui-active: #253650;
-    --cfui-accent: #9bbcff;
+    --cfui-bg: inherit;
+    --cfui-side: inherit;
+    --cfui-ink: inherit;
+    --cfui-muted: inherit;
+    --cfui-line: inherit;
+    --cfui-active: inherit;
+    --cfui-accent: inherit;
     color-scheme: dark;
   }
 }
@@ -102,7 +109,7 @@
   gap: 12px;
   height: 36px;
   padding: 0 12px;
-  border-radius: 5px;
+  border-radius: var(--cfui-radius);
   color: var(--cfui-muted);
   text-decoration: none;
   font-size: 13px;
@@ -158,7 +165,7 @@
   min-height: 36px;
   min-width: 36px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--cfui-radius);
   background: transparent;
   color: var(--cfui-muted);
   font: inherit;
@@ -255,7 +262,7 @@
   cursor: pointer;
   flex-shrink: 0;
   padding: 6px 10px;
-  border-radius: 5px;
+  border-radius: var(--cfui-radius);
   color: var(--cfui-muted);
   font-weight: 500;
   white-space: nowrap;
