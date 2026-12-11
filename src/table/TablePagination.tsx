@@ -27,7 +27,7 @@ export interface TablePaginationProps {
 
 export function TablePagination({
   pageIndex, pageCount, pageSize, pageSizeOptions, onPageChange, onPageSizeChange,
-  label, labels, summary, disabled = false, density = 'default', theme = 'system', className = '',
+  label, labels, summary, disabled = false, density = 'default', theme = 'dark', className = '',
 }: TablePaginationProps) {
   const current = Math.max(0, Math.min(pageIndex, pageCount - 1));
   const pages = Array.from(new Set([0, pageCount - 1, current - 1, current, current + 1]))
