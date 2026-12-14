@@ -1,9 +1,9 @@
 @layer base {
   .cfui-filter {
-    --cfui-filter-line: #dce1e7;
-    --cfui-filter-focus: #2563eb;
+    --cfui-filter-line: #3a4351;
+    --cfui-filter-focus: #93c5fd;
     --cfui-filter-accent: var(--cfui-accent, #315fa8);
-    --cfui-filter-badge-bg: #315fa8;
+    --cfui-filter-badge-bg: #3a6ca8;
     --cfui-filter-badge-text: #ffffff;
     box-sizing: border-box;
     display: flex;
@@ -17,23 +17,7 @@
     color: inherit;
     font-family: inherit;
     font-size: 14px;
-  }
-  .cfui-filter[data-theme='dark'] {
-    --cfui-filter-line: #3a4351;
-    --cfui-filter-focus: #93c5fd;
-    --cfui-filter-badge-bg: #3a6ca8;
     color-scheme: dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    .cfui-filter[data-theme='system'] {
-      --cfui-filter-line: #3a4351;
-      --cfui-filter-focus: #93c5fd;
-      --cfui-filter-badge-bg: #3a6ca8;
-      color-scheme: dark;
-    }
-  }
-  .cfui-filter[data-theme='light'] {
-    color-scheme: light;
   }
   .cfui-filter-row {
     display: flex;

@@ -1,19 +1,6 @@
 @layer base {
   .cfui-table-container,
   .cfui-table-pagination {
-    --cfui-table-bg: #ffffff;
-    --cfui-table-head: #f5f6f8;
-    --cfui-table-text: #202630;
-    --cfui-table-muted: #596372;
-    --cfui-table-line: #dce1e7;
-    --cfui-table-hover: #f3f5f7;
-    --cfui-table-focus: #2563eb;
-    color: var(--cfui-table-text);
-    font-family: inherit;
-    font-size: 14px;
-  }
-  .cfui-table-container[data-theme='dark'],
-  .cfui-table-pagination[data-theme='dark'] {
     --cfui-table-bg: #171b22;
     --cfui-table-head: #222833;
     --cfui-table-text: #edf0f5;
@@ -22,22 +9,10 @@
     --cfui-table-hover: #252d38;
     --cfui-table-focus: #93c5fd;
     color-scheme: dark;
+    color: var(--cfui-table-text);
+    font-family: inherit;
+    font-size: 14px;
   }
-  @media (prefers-color-scheme: dark) {
-    .cfui-table-container[data-theme='system'],
-    .cfui-table-pagination[data-theme='system'] {
-      --cfui-table-bg: #171b22;
-      --cfui-table-head: #222833;
-      --cfui-table-text: #edf0f5;
-      --cfui-table-muted: #b1bac8;
-      --cfui-table-line: #3a4351;
-      --cfui-table-hover: #252d38;
-      --cfui-table-focus: #93c5fd;
-      color-scheme: dark;
-    }
-  }
-  .cfui-table-container[data-theme='light'],
-  .cfui-table-pagination[data-theme='light'] { color-scheme: light; }
   .cfui-table-container { min-width: 0; max-width: 100%; overflow-x: auto; }
   .cfui-table { width: 100%; border-collapse: collapse; background: var(--cfui-table-bg); font: inherit; color: inherit; }
   .cfui-table th { background: var(--cfui-table-head); font-weight: 600; height: 40px; text-align: start; white-space: nowrap; }

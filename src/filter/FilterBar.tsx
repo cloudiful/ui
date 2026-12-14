@@ -15,7 +15,6 @@ export interface FilterBarProps {
   children: ReactNode;
   actions?: ReactNode;
   advanced?: FilterBarAdvanced;
-  theme?: 'light' | 'dark' | 'system';
   className?: string;
 }
 
@@ -24,7 +23,6 @@ export function FilterBar({
   children,
   actions,
   advanced,
-  theme = 'dark',
   className = '',
 }: FilterBarProps) {
   const panelId = useId();
@@ -34,7 +32,6 @@ export function FilterBar({
   return (
     <div
       className={`cfui-filter ${className}`}
-      data-theme={theme}
       role="group"
       aria-label={label}
     >
