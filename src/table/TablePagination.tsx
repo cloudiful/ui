@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TableDensity, TableTheme } from './DataTableView';
+import type { TableDensity } from './DataTableView';
 
 export interface TablePaginationLabels {
   previous: string;
@@ -21,20 +21,19 @@ export interface TablePaginationProps {
   summary?: ReactNode;
   disabled?: boolean;
   density?: TableDensity;
-  theme?: TableTheme;
   className?: string;
 }
 
 export function TablePagination({
   pageIndex, pageCount, pageSize, pageSizeOptions, onPageChange, onPageSizeChange,
-  label, labels, summary, disabled = false, density = 'default', theme = 'dark', className = '',
+  label, labels, summary, disabled = false, density = 'default', className = '',
 }: TablePaginationProps) {
   const current = Math.max(0, Math.min(pageIndex, pageCount - 1));
   const pages = Array.from(new Set([0, pageCount - 1, current - 1, current, current + 1]))
     .filter(page => page >= 0 && page < pageCount).sort((a, b) => a - b);
   const sizes = Array.from(new Set([pageSize, ...(pageSizeOptions ?? [])])).filter(size => size > 0);
   return (
-    <nav className={`cfui-table-pagination ${className}`} aria-label={label} data-density={density} data-theme={theme}>
+    <nav className={`cfui-table-pagination ${className}`} aria-label={label} data-density={density}>
       {summary != null && <div className="cfui-table-summary">{summary}</div>}
       {onPageSizeChange && pageSizeOptions && (
         <label className="cfui-table-size">{labels.pageSize}

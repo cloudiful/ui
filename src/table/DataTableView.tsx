@@ -3,7 +3,6 @@ import type { Cell, Header, ReactTable, Row, RowData, TableFeatures } from '@tan
 import { Fragment, type HTMLAttributes, type ReactElement, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
 
 export type TableDensity = 'default' | 'compact';
-export type TableTheme = 'light' | 'dark' | 'system';
 export type NativeTableProps<T> = T & { [key: `data-${string}`]: string | number | boolean | undefined };
 
 export interface DataTableLeadingColumn<TFeatures extends TableFeatures, TData extends RowData> {
@@ -23,7 +22,6 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
   emptyContent: ReactNode;
   busy?: boolean;
   density?: TableDensity;
-  theme?: TableTheme;
   className?: string;
   tableProps?: NativeTableProps<TableHTMLAttributes<HTMLTableElement>>;
   headerProps?: (header: Header<TFeatures, TData>) => NativeTableProps<ThHTMLAttributes<HTMLTableCellElement>>;
@@ -38,7 +36,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
 }
 
 export function DataTableView<TFeatures extends TableFeatures, TData extends RowData>({
-  table, label, emptyContent, busy = false, density = 'default', theme = 'dark',
+  table, label, emptyContent, busy = false, density = 'default',
   className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, wrapRow, leadingColumn, renderDetail, detailCellProps, colGroup,
 }: DataTableViewProps<TFeatures, TData>) {
   const { className: tableClassName, ...nativeTableProps } = tableProps ?? {};
@@ -47,7 +45,7 @@ export function DataTableView<TFeatures extends TableFeatures, TData extends Row
   const visibleLeafCount = table.getAllLeafColumns().filter(column => column_getIsVisible(column)).length;
   const bodyColumnCount = Math.max(1, visibleLeafCount + (leadingColumn ? 1 : 0));
   return (
-    <div className={`cfui-table-container ${className}`} data-density={density} data-theme={theme}>
+    <div className={`cfui-table-container ${className}`} data-density={density}>
       <table className={`cfui-table ${tableClassName ?? ''}`} aria-label={label} aria-busy={busy} {...nativeTableProps}>
         {colGroup}
         <thead>

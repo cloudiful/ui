@@ -30,7 +30,6 @@ export interface AppShellProps {
   header?: ReactNode;
   footer?: ReactNode;
   locale?: string;
-  theme?: 'light' | 'dark' | 'system';
   loading?: boolean;
   error?: ReactNode;
   className?: string;
@@ -59,7 +58,6 @@ export function AppShell({
   header,
   footer,
   locale = 'en',
-  theme = 'dark',
   loading = false,
   error,
   className = '',
@@ -169,7 +167,6 @@ export function AppShell({
     <div
       className={`cfui-shell ${className}`}
       style={style}
-      data-theme={theme}
       data-collapsed={collapsed}
       lang={locale}
     >
@@ -219,7 +216,6 @@ export function AppShell({
               <Dialog.Content
                 className="cfui-drawer"
                 style={style}
-                data-theme={theme}
                 lang={locale}
                 aria-describedby={undefined}
                 onEscapeKeyDown={(event) => {
