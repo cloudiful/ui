@@ -1,0 +1,70 @@
+@import '../controls/styles.css';
+
+@layer base {
+  .cfui-modal-backdrop, dialog.cfui-native::backdrop {
+    background: rgb(5 8 14 / 62%);
+  }
+  .cfui-modal-backdrop, .cfui-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+  .cfui-modal, dialog.cfui-native {
+    --cfui-inset-x: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --cfui-inset-y: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    width: 480px;
+    max-width: calc(100% - 2 * var(--cfui-inset-x));
+    height: fit-content;
+    max-height: calc(100dvh - 2 * var(--cfui-inset-y));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    overflow: visible;
+  }
+  .cfui-modal[data-side] {
+    width: 400px;
+    height: 100dvh;
+  }
+  .cfui-modal[data-side='right'] { margin-right: var(--cfui-inset-x); }
+  .cfui-modal[data-side='left'] { margin-left: var(--cfui-inset-x); }
+  .cfui-modal[data-side] > .cfui-frame { height: 100%; }
+  .cfui-frame {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: inherit;
+    overflow: auto;
+    overscroll-behavior: contain;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #3a4351;
+    border-radius: var(--cfui-radius, 5px);
+    background: var(--cfui-bg, #171b22);
+    color: var(--cfui-ink, #e0e6ef);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color-scheme: dark;
+  }
+  .cfui-frame-header, .cfui-frame-footer {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .cfui-frame-header > .cfui-control-button { flex: none; padding: 4px; }
+  .cfui-frame-header > div > h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .cfui-frame-description { margin-top: 4px; color: var(--cfui-muted, #b1bac8); }
+  .cfui-frame-body {
+    flex: auto;
+    min-height: 36px;
+    overflow: auto;
+    margin: -4px;
+    padding: 4px;
+  }
+  .cfui-frame-footer { flex-wrap: wrap; justify-content: flex-end; align-items: center; margin-top: auto; }
+}
