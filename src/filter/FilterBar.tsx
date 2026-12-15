@@ -40,7 +40,7 @@ export function FilterBar({
         <div className="cfui-filter-basic">{children}</div>
         {advanced != null && (
           <Button
-            variant="outline"
+            variant="secondary"
             className="cfui-filter-toggle"
             aria-expanded={expanded}
             aria-controls={panelId}

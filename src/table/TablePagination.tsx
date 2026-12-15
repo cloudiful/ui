@@ -44,15 +44,15 @@ export function TablePagination({
         </label>
       )}
       <div className="cfui-table-pages">
-        <Button variant="outline" disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>{labels.previous}</Button>
+        <Button variant="ghost" disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>{labels.previous}</Button>
         {pages.map((page, index) => (
           <span className="cfui-table-page" key={page}>
             {index > 0 && page - pages[index - 1] > 1 && <span aria-hidden="true">…</span>}
-            <Button variant="outline" aria-label={labels.goToPage(page + 1)} aria-current={page === current ? 'page' : undefined}
+            <Button variant="ghost" aria-label={labels.goToPage(page + 1)} aria-current={page === current ? 'page' : undefined}
               disabled={disabled} onClick={() => onPageChange(page)}>{page + 1}</Button>
           </span>
         ))}
-        <Button variant="outline" disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>{labels.next}</Button>
+        <Button variant="ghost" disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>{labels.next}</Button>
       </div>
       {pageCount > 0 && <span className="cfui-table-page-status">{labels.page(current + 1, pageCount)}</span>}
     </nav>

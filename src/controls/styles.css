@@ -16,8 +16,8 @@
     color: var(--cfui-ink, #e0e6ef);
     border: 1px solid #49566b;
     border-radius: var(--cfui-radius, 5px);
-    min-height: 32px;
-    padding: 4px 9px;
+    min-height: 36px;
+    padding: 4px 12px;
   }
   .cfui-control-field:not(select) { cursor: auto; }
   textarea.cfui-control-field { resize: vertical; }
@@ -25,13 +25,16 @@
   .cfui-control-button, .cfui-control-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
     vertical-align: middle;
   }
   .cfui-control-button {
     position: relative;
     justify-content: center;
-    min-width: 32px;
+    min-width: 36px;
     border-color: transparent;
     font-weight: 500;
     background: transparent;
@@ -46,7 +49,7 @@
   .cfui-control-button:is([aria-pressed='true'], [aria-expanded='true'], [aria-current='page']) {
     background: var(--cfui-active, #253650);
     color: var(--cfui-accent, #9bbcff);
-    border-color: currentColor;
+    font-weight: 600;
   }
   .cfui-control-button:enabled:hover { background-image: linear-gradient(#ffffff20, #ffffff20); }
   .cfui-control-button:enabled:active { background-image: linear-gradient(#0003, #0003); }
@@ -103,7 +106,14 @@
   .cfui-control-check:is([aria-invalid='true'], :user-invalid) { box-shadow: 0 0 0 1px #ff8296; }
   :is(.cfui-control-button, .cfui-control-field, .cfui-control-check, .cfui-control-switch):focus-visible {
     outline: 2px solid var(--cfui-accent, #9bbcff);
+    outline-offset: -2px;
+  }
+  .cfui-control-button:focus-visible, .cfui-control-switch:focus-visible, .cfui-control-check:focus-visible,
+  .cfui-control-field:is([aria-invalid='true'], :user-invalid):focus-visible {
     outline-offset: 2px;
+  }
+  .cfui-control-button:focus-visible {
+    border-color: transparent;
   }
   :is(.cfui-control-button, .cfui-control-field, .cfui-control-check, .cfui-control-switch):disabled {
     opacity: .55;
@@ -115,9 +125,16 @@
     font: 500 12px/1.5 var(--cfui-font-sans, system-ui);
     color: var(--cfui-ink, #e0e6ef);
     background: var(--cfui-line, #2b3340);
-    padding: 1px 7px;
+    padding: 2px 8px;
     border-radius: 99px;
   }
+  .cfui-control-badge {
+    box-sizing: border-box;
+    max-width: 100%;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .cfui-control-field::placeholder { color: var(--cfui-muted, #99a5b8); opacity: 1; }
   .cfui-control-info { color: #b1ceff; background: #223b61; }
   .cfui-control-success { color: #91e8bf; background: #164235; }
   .cfui-control-warning { color: #ffda92; background: #533913; }

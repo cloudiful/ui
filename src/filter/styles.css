@@ -7,7 +7,7 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
     min-width: 0;
     max-width: 100%;
     padding: 0;
@@ -22,7 +22,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     min-width: 0;
     max-width: 100%;
   }
@@ -30,7 +30,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
@@ -46,10 +46,10 @@
     margin-inline-start: auto;
   }
   .cfui-filter-toggle {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
   }
   .cfui-filter-toggle-label {
-    white-space: nowrap;
+    min-width: 0;
   }
   .cfui-filter-badge {
     display: inline-flex;
@@ -83,8 +83,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding-top: 8px;
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .cfui-filter-basic { flex-basis: 100%; gap: 8px; }
+    .cfui-filter-basic > input.cfui-control-field { flex: 1 1 10em; }
+    .cfui-filter-row { gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .cfui-filter-chevron {
