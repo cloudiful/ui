@@ -1,3 +1,4 @@
+import { Button, Select } from '../controls';
 import type { ReactNode } from 'react';
 import type { TableDensity } from './DataTableView';
 
@@ -37,21 +38,21 @@ export function TablePagination({
       {summary != null && <div className="cfui-table-summary">{summary}</div>}
       {onPageSizeChange && pageSizeOptions && (
         <label className="cfui-table-size">{labels.pageSize}
-          <select value={pageSize} disabled={disabled} onChange={event => onPageSizeChange(Number(event.target.value))}>
+          <Select value={pageSize} disabled={disabled} onChange={event => onPageSizeChange(Number(event.target.value))}>
             {sizes.map(size => <option key={size} value={size}>{size}</option>)}
-          </select>
+          </Select>
         </label>
       )}
       <div className="cfui-table-pages">
-        <button type="button" disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>{labels.previous}</button>
+        <Button variant="ghost" disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>{labels.previous}</Button>
         {pages.map((page, index) => (
           <span className="cfui-table-page" key={page}>
             {index > 0 && page - pages[index - 1] > 1 && <span aria-hidden="true">…</span>}
-            <button type="button" aria-label={labels.goToPage(page + 1)} aria-current={page === current ? 'page' : undefined}
-              disabled={disabled} onClick={() => onPageChange(page)}>{page + 1}</button>
+            <Button variant="ghost" aria-label={labels.goToPage(page + 1)} aria-current={page === current ? 'page' : undefined}
+              disabled={disabled} onClick={() => onPageChange(page)}>{page + 1}</Button>
           </span>
         ))}
-        <button type="button" disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>{labels.next}</button>
+        <Button variant="ghost" disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>{labels.next}</Button>
       </div>
       {pageCount > 0 && <span className="cfui-table-page-status">{labels.page(current + 1, pageCount)}</span>}
     </nav>
