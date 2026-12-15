@@ -20,6 +20,7 @@ export interface TablePaginationProps {
   label: string;
   labels: TablePaginationLabels;
   summary?: ReactNode;
+  hideSinglePageNavigation?: boolean;
   disabled?: boolean;
   density?: TableDensity;
   className?: string;
@@ -28,7 +29,10 @@ export interface TablePaginationProps {
 export function TablePagination({
   pageIndex, pageCount, pageSize, pageSizeOptions, onPageChange, onPageSizeChange,
   label, labels, summary, disabled = false, density = 'default', className = '',
+  hideSinglePageNavigation = false,
 }: TablePaginationProps) {
+  const showPages = !hideSinglePageNavigation || pageCount > 1;
+  if (!showPages && summary == null && !(onPageSizeChange && pageSizeOptions)) return null;
   const current = Math.max(0, Math.min(pageIndex, pageCount - 1));
   const pages = Array.from(new Set([0, pageCount - 1, current - 1, current, current + 1]))
     .filter(page => page >= 0 && page < pageCount).sort((a, b) => a - b);
@@ -43,7 +47,7 @@ export function TablePagination({
           </Select>
         </label>
       )}
-      <div className="cfui-table-pages">
+      {showPages && <div className="cfui-table-pages">
         <Button variant="ghost" disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>{labels.previous}</Button>
         {pages.map((page, index) => (
           <span className="cfui-table-page" key={page}>
@@ -53,8 +57,8 @@ export function TablePagination({
           </span>
         ))}
         <Button variant="ghost" disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>{labels.next}</Button>
-      </div>
-      {pageCount > 0 && <span className="cfui-table-page-status">{labels.page(current + 1, pageCount)}</span>}
+      </div>}
+      {showPages && pageCount > 0 && <span className="cfui-table-page-status">{labels.page(current + 1, pageCount)}</span>}
     </nav>
   );
 }

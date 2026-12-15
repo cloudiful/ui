@@ -1,0 +1,34 @@
+@import '../controls/styles.css';
+
+@layer base {
+  .cfui-settings, .cfui-field, .cfui-field-body, .cfui-settings-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    min-width: 0;
+  }
+  .cfui-settings, .cfui-field {
+    color: var(--cfui-ink, #e0e6ef);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .cfui-settings { gap: 16px; }
+  .cfui-settings-header, .cfui-settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cfui-settings-actions { margin-inline-start: auto; min-width: 0; }
+  .cfui-settings-copy { flex: 1 1 16rem; }
+  .cfui-settings-copy > h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--cfui-ink, #e0e6ef); }
+  .cfui-field-hint, .cfui-settings-copy { color: var(--cfui-muted, #b1bac8); font-size: 13px; }
+  .cfui-field-error { color: #fca5a5; font-size: 13px; }
+  .cfui-field-body { justify-items: start; }
+  .cfui-field-body > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  @media (min-width: 640px) {
+    .cfui-field[data-layout='row'] { grid-template-columns: min(32%, 14rem) minmax(0, 1fr); gap: 12px; }
+    .cfui-field[data-layout='row'] > label { padding-top: 4px; }
+  }
+}
