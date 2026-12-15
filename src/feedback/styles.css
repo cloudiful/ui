@@ -1,0 +1,30 @@
+@import '../controls/styles.css';
+
+@layer base {
+  .cfui-feedback {
+    --cfui-tone: var(--cfui-muted, #b1bac8);
+    display: flex;
+    box-sizing: border-box;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    background: var(--cfui-bg, #171b22);
+    background: color-mix(in srgb, var(--cfui-tone) 7%, var(--cfui-bg, #171b22));
+    color: var(--cfui-ink, #e0e6ef);
+    border-inline-start: 3px solid var(--cfui-tone);
+    border-radius: var(--cfui-radius, 5px);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .cfui-feedback[data-tone='info'] { --cfui-tone: var(--cfui-accent, #9bbcff); }
+  .cfui-feedback[data-tone='success'] { --cfui-tone: #86dfb5; }
+  .cfui-feedback[data-tone='warning'] { --cfui-tone: #facc83; }
+  .cfui-feedback[data-tone='danger'] { --cfui-tone: #fca5a5; }
+  .cfui-feedback-copy { flex: auto; min-width: 0; }
+  .cfui-feedback-title { color: var(--cfui-tone); font-weight: 600; margin-bottom: 4px; }
+  .cfui-feedback-action { margin-top: 8px; }
+  .cfui-feedback > .cfui-control-button { flex: none; padding: 4px; }
+  .cfui-toast { max-width: min(360px, 100%); box-shadow: 0 4px 16px #0004; }
+}
