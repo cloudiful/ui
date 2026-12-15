@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { Button } from '../controls';
 import { ChevronDown } from 'lucide-react';
 
 export interface FilterBarAdvanced {
@@ -38,8 +39,8 @@ export function FilterBar({
       <div className="cfui-filter-row">
         <div className="cfui-filter-basic">{children}</div>
         {advanced != null && (
-          <button
-            type="button"
+          <Button
+            variant="outline"
             className="cfui-filter-toggle"
             aria-expanded={expanded}
             aria-controls={panelId}
@@ -59,7 +60,7 @@ export function FilterBar({
               size={14}
               aria-hidden="true"
             />
-          </button>
+          </Button>
         )}
         {actions != null && (
           <div className="cfui-filter-actions">{actions}</div>
