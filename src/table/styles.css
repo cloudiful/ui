@@ -3,13 +3,13 @@
 @layer base {
   .cfui-table-container,
   .cfui-table-pagination {
-    --cfui-table-bg: #171b22;
-    --cfui-table-head: #222833;
-    --cfui-table-text: #edf0f5;
-    --cfui-table-muted: #b1bac8;
-    --cfui-table-line: #3a4351;
-    --cfui-table-hover: #252d38;
-    --cfui-table-focus: #93c5fd;
+    --cfui-table-bg: var(--cfui-side, #181e28);
+    --cfui-table-head: #202835;
+    --cfui-table-text: var(--cfui-ink, #e6ebf3);
+    --cfui-table-muted: var(--cfui-muted, #a5b1c3);
+    --cfui-table-line: var(--cfui-line, #2a3240);
+    --cfui-table-hover: #222c3b;
+    --cfui-table-focus: var(--cfui-accent, #99c4ff);
     color-scheme: dark;
     color: var(--cfui-table-text);
     font-family: inherit;
@@ -17,7 +17,7 @@
   }
   .cfui-table-container { min-width: 0; max-width: 100%; overflow-x: auto; }
   .cfui-table { width: 100%; border-collapse: collapse; background: var(--cfui-table-bg); font: inherit; color: inherit; }
-  .cfui-table th { background: var(--cfui-table-head); font-weight: 600; height: 40px; text-align: start; white-space: nowrap; }
+  .cfui-table th { background: var(--cfui-table-head); color: var(--cfui-table-muted); font-weight: 600; height: 40px; text-align: start; white-space: nowrap; }
   .cfui-table th, .cfui-table td { box-sizing: border-box; padding: 8px; border-bottom: 1px solid var(--cfui-table-line); }
   .cfui-table tbody tr:hover { background: var(--cfui-table-hover); }
   .cfui-table .cfui-table-empty { padding: 32px 16px; text-align: center; color: var(--cfui-table-muted); }
@@ -28,8 +28,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-    padding-block: 16px;
+    gap: 8px 12px;
+    padding-block: 12px;
     min-width: 0;
     max-width: 100%;
     color: var(--cfui-table-muted);

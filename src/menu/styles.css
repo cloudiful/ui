@@ -1,12 +1,12 @@
 @layer base {
   .cfui-menu-content,
   .cfui-menu-trigger {
-    --cfui-menu-surface: #171b22;
-    --cfui-menu-text: #edf0f5;
-    --cfui-menu-line: #3a4351;
-    --cfui-menu-muted: #b1bac8;
-    --cfui-menu-hover: #252d38;
-    --cfui-menu-focus: #93c5fd;
+    --cfui-menu-surface: color-mix(in srgb, var(--cfui-side, #181e28), white 5%);
+    --cfui-menu-text: var(--cfui-ink, #e6ebf3);
+    --cfui-menu-line: #404b5d;
+    --cfui-menu-muted: var(--cfui-muted, #a5b1c3);
+    --cfui-menu-hover: var(--cfui-active, #243956);
+    --cfui-menu-focus: var(--cfui-accent, #99c4ff);
     --cfui-menu-danger: #fca5a5;
     color: var(--cfui-menu-text);
     font: inherit;
@@ -23,9 +23,11 @@
     box-sizing: border-box;
     padding: 4px;
     border: 1px solid var(--cfui-menu-line);
-    border-radius: 5px;
+    border-radius: var(--cfui-radius, 5px);
     background: var(--cfui-menu-surface);
-    box-shadow: 0 4px 16px #0002;
+    box-shadow: 0 8px 24px #0005;
+    font-family: var(--cfui-font-sans, system-ui);
+    line-height: 1.5;
     outline: none;
   }
   .cfui-menu-item {
