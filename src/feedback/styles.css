@@ -2,7 +2,8 @@
 
 @layer base {
   .cfui-feedback {
-    --cfui-tone: var(--cfui-muted, #b1bac8);
+    --cfui-tone: var(--cfui-muted, #a5b1c3);
+    font-family: var(--cfui-font-sans, system-ui);
     display: flex;
     box-sizing: border-box;
     max-width: 100%;

@@ -27,7 +27,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint src playground",
+    "dev": "vite --host 127.0.0.1",
     "build": "bun build src/index.ts src/controls/index.ts src/controls/tooltip.tsx src/table/index.ts src/filter/index.ts src/menu/index.ts src/overlay/index.tsx src/feedback/index.tsx src/form/index.tsx --external radix-ui --external @tanstack/react-table --outdir dist --target browser --external react --external react-dom --external lucide-react --external @radix-ui/react-dialog"
   },
   "peerDependenciesMeta": {

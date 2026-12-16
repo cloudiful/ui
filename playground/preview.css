@@ -1,0 +1,16 @@
+@import '@cloudiful/ui/styles.css';
+@import '@cloudiful/ui/controls.css';
+@import '@cloudiful/ui/filter.css';
+@import '@cloudiful/ui/table.css';
+@import '@cloudiful/ui/menu.css';
+@import '@cloudiful/ui/form.css';
+@import '@cloudiful/ui/overlay.css';
+@import '@cloudiful/ui/feedback.css';
+
+.preview { margin: 0; }
+.preview-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.preview-screen form { max-width: 520px; }
+.preview-meta { display: block; color: var(--cfui-muted); font-size: 12px; margin-top: 2px; }
+@media (max-width: 480px) {
+  .preview-screen input[type='search'] { flex-basis: 100%; }
+}

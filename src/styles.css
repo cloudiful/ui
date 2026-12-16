@@ -1,11 +1,11 @@
 :root {
-  --cfui-bg: #141820;
-  --cfui-side: #191e27;
-  --cfui-ink: #e0e6ef;
-  --cfui-muted: #99a5b8;
-  --cfui-line: #2b3340;
-  --cfui-active: #253650;
-  --cfui-accent: #9bbcff;
+  --cfui-bg: #10141b;
+  --cfui-side: #181e28;
+  --cfui-ink: #e6ebf3;
+  --cfui-muted: #a5b1c3;
+  --cfui-line: #2a3240;
+  --cfui-active: #243956;
+  --cfui-accent: #99c4ff;
   --cfui-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --cfui-radius: 5px;
   --cfui-accent-ink: #0b1220;
