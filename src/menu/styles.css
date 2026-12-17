@@ -64,6 +64,10 @@
   .cfui-menu-trigger[data-state='open'] { background: var(--cfui-menu-hover); }
   .cfui-menu-trigger:focus-visible { outline: 2px solid var(--cfui-menu-focus); outline-offset: 2px; }
   .cfui-menu-trigger:disabled { color: var(--cfui-menu-muted); opacity: .6; cursor: default; }
+  @media (pointer: coarse) {
+    .cfui-menu-trigger { width: 40px; height: 40px; }
+    .cfui-menu-item { box-sizing: border-box; min-height: 40px; }
+  }
   @media (forced-colors: active) {
     .cfui-menu-content { border-color: CanvasText; background: Canvas; color: CanvasText; }
     .cfui-menu-item[data-highlighted] { outline: 1px solid Highlight; }

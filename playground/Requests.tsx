@@ -4,8 +4,8 @@ import { useTable } from '@tanstack/react-table';
 import { Badge, Button, Input, Select } from '@cloudiful/ui/controls';
 import { EmptyState } from '@cloudiful/ui/feedback';
 import { FilterBar } from '@cloudiful/ui/filter';
-import { DataTableView, ExpandableText, TablePagination } from '@cloudiful/ui/table';
-import { Dialog } from '@cloudiful/ui/overlay';
+import { DataTableView, ExpandableText, ListLayout, TablePagination } from '@cloudiful/ui/table';
+import { Dialog, Sheet } from '@cloudiful/ui/overlay';
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuPortal, RowContextMenuTrigger,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuTrigger, MenuTriggerButton,
@@ -44,6 +44,7 @@ function Actions({ item, show }: { item: Expense; show: () => void }) {
 export function Requests() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [selected, select] = useState<Expense>();
@@ -63,28 +64,35 @@ export function Requests() {
       { accessorKey: 'amount', header: '金额（元）' },
     ],
   });
-  return <>
-    <FilterBar label="筛选申请">
-      <Input type="search" aria-label="搜索事项、单号或申请人" placeholder="搜索申请" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
-      <Select aria-label="审批状态" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+  const toolbar = <FilterBar label="筛选申请" className="preview-filters"
+    advanced={{
+      label: '筛选', expanded, onExpandedChange: setExpanded,
+      appliedCount: status ? 1 : 0, appliedCountLabel: count => `已应用 ${count} 项筛选`,
+      renderSheet: props => <Sheet {...props} closeLabel="关闭" />,
+      content: <Select aria-label="审批状态" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
         <option value="">全部状态</option>{Object.keys(tones).map(value => <option key={value}>{value}</option>)}
-      </Select>
-      {(query || status) && <Button className="preview-reset" variant="ghost" aria-label="重置筛选" onClick={reset}><RotateCcw size={16} aria-hidden /></Button>}
-    </FilterBar>
-    <div>
-      <DataTableView table={table} label="费用申请" maxHeight="clamp(280px, 100dvh - 320px, 760px)" tableProps={{ style: { minWidth: 760 } }}
+      </Select>,
+    }}
+    actions={(query || status) ? <Button className="preview-reset" variant="ghost" aria-label="重置筛选" onClick={reset}><RotateCcw size={16} aria-hidden /></Button> : null}>
+    <Input type="search" aria-label="搜索事项、单号或申请人" placeholder="搜索申请" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
+  </FilterBar>;
+  return <>
+    <ListLayout toolbar={toolbar} pagination={
+      <TablePagination label="申请分页" pageIndex={page} pageSize={size} pageSizeOptions={[5, 10, 20]} hideSinglePageNavigation
+        total={filtered.length} hideWhenEmpty pageCount={Math.ceil(filtered.length / size)} summary={`共 ${filtered.length} 条`}
+        onPageChange={setPage} onPageSizeChange={value => { setSize(value); setPage(0); }}
+        labels={{ previous: '上一页', next: '下一页', pageSize: '每页', page: (n, total) => `${n} / ${total}`, goToPage: n => `第 ${n} 页` }} />
+    }>
+      <DataTableView table={table} label="费用申请" fill tableProps={{ style: { minWidth: 760 } }}
         emptyContent={<EmptyState action={<Button onClick={reset}>清空筛选</Button>}>没有匹配的申请</EmptyState>}
         headerProps={({ column }) => ({ 'data-numeric': column.id === 'amount', className: column.id === 'title' ? 'preview-request-title' : undefined })}
-        cellProps={({ column }) => ({ 'data-numeric': column.id === 'amount' })}
+        cellProps={({ column }) => ({ 'data-numeric': column.id === 'amount', style: column.id === 'amount' || column.id === 'date' ? { whiteSpace: 'nowrap' } : undefined })}
         leadingColumn={{ header: null, headerProps: { style: { width: 52 } }, cell: ({ original }) => <Actions item={original} show={() => select(original)} /> }}
         wrapRow={({ original }, row) => <ContextMenu>
           <RowContextMenuTrigger>{row}</RowContextMenuTrigger>
           <ContextMenuPortal><ContextMenuContent><ContextMenuItem onSelect={() => select(original)}>查看详情</ContextMenuItem></ContextMenuContent></ContextMenuPortal>
         </ContextMenu>} />
-      <TablePagination label="申请分页" pageIndex={page} pageSize={size} pageSizeOptions={[5, 10, 20]} hideSinglePageNavigation
-        pageCount={Math.ceil(filtered.length / size)} summary={`共 ${filtered.length} 条`} onPageChange={setPage} onPageSizeChange={value => { setSize(value); setPage(0); }}
-        labels={{ previous: '上一页', next: '下一页', pageSize: '每页', page: (n, total) => `${n} / ${total}`, goToPage: n => `第 ${n} 页` }} />
-    </div>
+    </ListLayout>
     {selected && <Dialog open title={selected.title} description={selected.id} closeLabel="关闭" onOpenChange={() => select(undefined)}
       onCloseAutoFocus={event => { event.preventDefault(); document.getElementById(selected.id)?.focus(); }}>
       {selected.team} · {selected.name} · ¥{selected.amount} · {selected.status}

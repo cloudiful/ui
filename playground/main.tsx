@@ -22,7 +22,7 @@ function Preferences() {
     <SettingsSection heading="大额申请提醒">
       <FormField layout="row" label="接收通知" htmlFor="enabled"><Switch id="enabled" defaultChecked /></FormField>
       <FormField label="提醒金额（元）" htmlFor="limit" errorId="error" error={invalid ? '请输入大于零的金额' : null}>
-        <Input id="limit" type="number" value={limit} aria-invalid={invalid} aria-describedby={invalid ? 'error' : undefined} onChange={event => setLimit(event.target.value)} />
+        {props => <Input {...props} type="number" value={limit} onChange={event => setLimit(event.target.value)} />}
       </FormField>
       <FormField label="发送频率" htmlFor="frequency">
         <Select id="frequency"><option>立即通知</option><option>每日汇总</option></Select>
@@ -65,9 +65,9 @@ function Preview() {
         setOpen(true);
       } }]} />}
     />}>
-    <section className="preview-screen">
-      {page.key === 'requests' ? <Requests /> : page.key === 'settings' ? <Preferences /> : <Messages />}
-    </section>
+    {page.key === 'requests' ? <Requests /> : (
+      <section className="preview-screen">{page.key === 'settings' ? <Preferences /> : <Messages />}</section>
+    )}
     <Sheet title="审批规则" open={open} onOpenChange={setOpen} closeLabel="关闭" onCloseAutoFocus={event => { event.preventDefault(); help.current?.focus(); }}>
       单笔费用达到 10,000 元时，部门审批通过后还需财务复核。
     </Sheet>
