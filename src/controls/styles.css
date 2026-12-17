@@ -14,12 +14,16 @@
   :is(.cfui-control-button, .cfui-control-field, .cfui-control-switch) {
     background: var(--cfui-bg, #141820);
     color: var(--cfui-ink, #e0e6ef);
-    border: 1px solid #78899f;
-    border-radius: var(--cfui-radius, 5px);
+    border: 1px solid var(--cfui-control-border, #73849a);
+    border-radius: var(--cfui-radius, 6px);
     min-height: 36px;
     padding: 4px 12px;
   }
-  .cfui-control-field { padding-inline: 10px; }
+  .cfui-control-field {
+    padding-inline: 10px;
+    background: var(--cfui-side, #181e28);
+  }
+  .cfui-control-field:enabled:active { background: var(--cfui-active, #253650); }
   .cfui-control-field:not(select) { cursor: auto; }
   textarea.cfui-control-field { resize: vertical; }
   select.cfui-control-field, .cfui-control-check { appearance: auto; }
@@ -45,7 +49,7 @@
     color: var(--cfui-accent-ink, #0b1220);
   }
   .cfui-control-secondary { background: var(--cfui-active, #253650); }
-  .cfui-control-outline { border-color: #78899f; }
+  .cfui-control-outline { border-color: var(--cfui-control-border, #73849a); }
   .cfui-control-destructive { background: #b62740; color: white; }
   .cfui-control-button:is([aria-pressed='true'], [aria-expanded='true'], [aria-current='page']) {
     background: var(--cfui-active, #253650);
@@ -82,7 +86,7 @@
     appearance: none;
     width: 34px;
     min-height: 18px;
-    border-radius: 99px;
+    border-radius: var(--cfui-radius-pill, 999px);
     padding: 2px;
     background: #46546a;
   }
@@ -127,7 +131,7 @@
     color: var(--cfui-ink, #e0e6ef);
     background: var(--cfui-line, #2b3340);
     padding: 2px 8px;
-    border-radius: 99px;
+    border-radius: var(--cfui-radius-pill, 999px);
   }
   .cfui-control-badge {
     box-sizing: border-box;
@@ -144,13 +148,14 @@
     padding: 5px 9px;
     max-width: min(28ch, 90vw);
     overflow-wrap: anywhere;
-    border-radius: var(--cfui-radius, 5px);
+    border-radius: var(--cfui-radius-floating, calc(var(--cfui-radius, 6px) * 4 / 3));
+    box-shadow: 0 4px 16px #0004;
     z-index: 100;
   }
   .cfui-control-skeleton {
     display: block;
     min-height: 1em;
-    border-radius: var(--cfui-radius, 5px);
+    border-radius: var(--cfui-radius, 6px);
     background: var(--cfui-line, #2b3340);
   }
   @media (pointer: coarse) {

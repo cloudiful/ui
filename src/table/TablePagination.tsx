@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Select } from '../controls';
 import type { ReactNode } from 'react';
 import type { TableDensity } from './DataTableView';
@@ -39,16 +40,20 @@ export function TablePagination({
   const sizes = Array.from(new Set([pageSize, ...(pageSizeOptions ?? [])])).filter(size => size > 0);
   return (
     <nav className={`cfui-table-pagination ${className}`} aria-label={label} data-density={density}>
-      {summary != null && <div className="cfui-table-summary">{summary}</div>}
-      {onPageSizeChange && pageSizeOptions && (
-        <label className="cfui-table-size">{labels.pageSize}
-          <Select value={pageSize} disabled={disabled} onChange={event => onPageSizeChange(Number(event.target.value))}>
-            {sizes.map(size => <option key={size} value={size}>{size}</option>)}
-          </Select>
-        </label>
-      )}
+      <div className="cfui-table-meta">
+        {summary != null && <div className="cfui-table-summary">{summary}</div>}
+        {onPageSizeChange && pageSizeOptions && (
+          <label className="cfui-table-size"><span>{labels.pageSize}</span>
+            <Select aria-label={labels.pageSize} value={pageSize} disabled={disabled} onChange={event => onPageSizeChange(Number(event.target.value))}>
+              {sizes.map(size => <option key={size} value={size}>{size}</option>)}
+            </Select>
+          </label>
+        )}
+      </div>
       {showPages && <div className="cfui-table-pages">
-        <Button variant="ghost" disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>{labels.previous}</Button>
+        <Button variant="ghost" aria-label={labels.previous} disabled={disabled || pageCount === 0 || current === 0} onClick={() => onPageChange(current - 1)}>
+          <ChevronLeft size={18} aria-hidden="true" /><span>{labels.previous}</span>
+        </Button>
         {pages.map((page, index) => (
           <span className="cfui-table-page" key={page}>
             {index > 0 && page - pages[index - 1] > 1 && <span aria-hidden="true">…</span>}
@@ -56,9 +61,11 @@ export function TablePagination({
               disabled={disabled} onClick={() => onPageChange(page)}>{page + 1}</Button>
           </span>
         ))}
-        <Button variant="ghost" disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>{labels.next}</Button>
+        <Button variant="ghost" aria-label={labels.next} disabled={disabled || pageCount === 0 || current >= pageCount - 1} onClick={() => onPageChange(current + 1)}>
+          <ChevronRight size={18} aria-hidden="true" /><span>{labels.next}</span>
+        </Button>
+        {pageCount > 0 && <span className="cfui-table-page-status">{labels.page(current + 1, pageCount)}</span>}
       </div>}
-      {showPages && pageCount > 0 && <span className="cfui-table-page-status">{labels.page(current + 1, pageCount)}</span>}
     </nav>
   );
 }

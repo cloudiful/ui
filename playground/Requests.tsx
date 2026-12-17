@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { useTable } from '@tanstack/react-table';
 import { Badge, Button, Input, Select } from '@cloudiful/ui/controls';
 import { EmptyState } from '@cloudiful/ui/feedback';
@@ -64,11 +65,11 @@ export function Requests() {
   });
   return <>
     <FilterBar label="筛选申请">
-      <Input type="search" aria-label="搜索" placeholder="事项、单号或申请人" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
+      <Input type="search" aria-label="搜索事项、单号或申请人" placeholder="搜索申请" value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} />
       <Select aria-label="审批状态" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
         <option value="">全部状态</option>{Object.keys(tones).map(value => <option key={value}>{value}</option>)}
       </Select>
-      <Button variant="ghost" onClick={reset}>重置</Button>
+      {(query || status) && <Button className="preview-reset" variant="ghost" aria-label="重置筛选" onClick={reset}><RotateCcw size={16} aria-hidden /></Button>}
     </FilterBar>
     <div>
       <DataTableView table={table} label="费用申请" maxHeight="clamp(280px, 100dvh - 320px, 760px)" tableProps={{ style: { minWidth: 760 } }}
