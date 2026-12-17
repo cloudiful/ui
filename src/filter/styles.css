@@ -4,6 +4,8 @@
   .cfui-filter {
     --cfui-filter-badge-bg: #3a6ca8;
     --cfui-filter-badge-text: #ffffff;
+    container: cfui-filter / inline-size;
+    width: 100%;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -85,9 +87,9 @@
     align-items: center;
     gap: 12px;
   }
-  @media (max-width: 640px) {
-    .cfui-filter-basic { flex-basis: 100%; gap: 8px; }
-    .cfui-filter-basic > input.cfui-control-field { flex: 1 1 10em; }
+  @container cfui-filter (max-width: 640px) {
+    .cfui-filter-basic { flex-basis: 9em; }
+    .cfui-filter-basic > input.cfui-control-field { flex: 1 1 8em; }
     .cfui-filter-row { gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {

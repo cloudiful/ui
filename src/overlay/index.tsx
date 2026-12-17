@@ -48,7 +48,7 @@ export type DialogProps = LayoutProps & Pick<ComponentProps<typeof Radix.Content
   closeLabel?: string;
 };
 
-export type SheetProps = DialogProps & { side?: 'left' | 'right' };
+export type SheetProps = DialogProps & { side?: 'left' | 'right' | 'bottom' };
 
 function Modal({ open, onOpenChange, container, onOpenAutoFocus, onCloseAutoFocus, title, description,
   closeLabel, pending, className = '', side, role = 'dialog', ...layout }: SheetProps & { role?: 'dialog' | 'alertdialog' }) {

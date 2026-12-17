@@ -15,6 +15,4 @@
 @media (max-width: 760px) {
   .preview-request-title { width: clamp(154px, 100vw - 166px, 228px); }
 }
-@media (max-width: 480px) {
-  .preview-screen input[type='search'] { flex-basis: 100%; }
-}
+.preview-reset { padding-inline: 8px; }
