@@ -3,7 +3,7 @@ import { useTable } from '@tanstack/react-table';
 import { Badge, Button, Input, Select } from '@cloudiful/ui/controls';
 import { EmptyState } from '@cloudiful/ui/feedback';
 import { FilterBar } from '@cloudiful/ui/filter';
-import { DataTableView, TablePagination } from '@cloudiful/ui/table';
+import { DataTableView, ExpandableText, TablePagination } from '@cloudiful/ui/table';
 import { Dialog } from '@cloudiful/ui/overlay';
 import {
   ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuPortal, RowContextMenuTrigger,
@@ -14,7 +14,7 @@ const tones = { 待审批: 'warning', 复核中: 'info', 已通过: 'success', �
 const amounts = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2 });
 const requests = [
   ['杭州客户现场调研', '产品组', '徐禾', 2640, '待审批'],
-  ['测试环境云资源续费', '研发部', '林川', 12800, '复核中'],
+  ['测试环境云资源续费（含华东区域数据库备份、跨区容灾演练及下一季度性能压测临时扩容费用，按研发与测试团队实际用量分摊）', '研发部', '林川', 12800, '复核中'],
   ['冬季招聘会物料', '人事部', '方晴', 865.5, '已通过'],
   ['华南渠道季度交流会', '销售部', '陆宁', 6320, '待审批'],
   ['会议室设备维修', '行政部', '许文', 980, '已退回'],
@@ -54,7 +54,7 @@ export function Requests() {
     data: filtered.slice(page * size, (page + 1) * size),
     getRowId: item => item.id,
     columns: [
-      { accessorKey: 'title', header: '申请事项', cell: ({ row: { original: item } }) => <>{item.title}<small className="preview-meta">{item.id}</small></> },
+      { accessorKey: 'title', header: '申请事项', cell: ({ row: { original: item } }) => <><ExpandableText text={item.title} expandLabel="展开" collapseLabel="收起" /><small className="preview-meta">{item.id}</small></> },
       { accessorKey: 'status', header: '状态', cell: ({ row: { original: item } }) => <Badge tone={tones[item.status]}>{item.status}</Badge> },
       { accessorKey: 'name', header: '申请人' },
       { accessorKey: 'team', header: '部门' },
@@ -71,10 +71,10 @@ export function Requests() {
       <Button variant="ghost" onClick={reset}>重置</Button>
     </FilterBar>
     <div>
-      <DataTableView table={table} label="费用申请" tableProps={{ style: { minWidth: filtered.length ? 760 : undefined } }}
+      <DataTableView table={table} label="费用申请" maxHeight="clamp(280px, 100dvh - 320px, 760px)" tableProps={{ style: { minWidth: 760 } }}
         emptyContent={<EmptyState action={<Button onClick={reset}>清空筛选</Button>}>没有匹配的申请</EmptyState>}
-        headerProps={({ column }) => column.id === 'amount' ? { style: { textAlign: 'end' } } : {}}
-        cellProps={({ column }) => column.id === 'amount' ? { style: { textAlign: 'end', fontVariantNumeric: 'tabular-nums' } } : {}}
+        headerProps={({ column }) => ({ 'data-numeric': column.id === 'amount', className: column.id === 'title' ? 'preview-request-title' : undefined })}
+        cellProps={({ column }) => ({ 'data-numeric': column.id === 'amount' })}
         leadingColumn={{ header: null, headerProps: { style: { width: 52 } }, cell: ({ original }) => <Actions item={original} show={() => select(original)} /> }}
         wrapRow={({ original }, row) => <ContextMenu>
           <RowContextMenuTrigger>{row}</RowContextMenuTrigger>
