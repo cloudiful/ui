@@ -8,6 +8,7 @@ import {
 import * as Dialog from '@radix-ui/react-dialog';
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { getActiveItem, isSafeHref, type NavItem } from './navigation';
+import { useSidebarResize } from './useSidebarResize';
 
 export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -72,8 +73,9 @@ export function AppShell({
   onCollapsedChange,
   renderLink,
 }: AppShellProps) {
-  const [uncontrolledCollapsed, setCollapsed] = useState(defaultCollapsed);
-  const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
+  const { collapsed, setCollapsed, width, handle } = useSidebarResize(
+    controlledCollapsed, defaultCollapsed,
+  );
   const [uncontrolledMobileOpen, setMobileOpen] = useState(false);
   const open = controlledMobileOpen ?? uncontrolledMobileOpen;
   const setOpen = (next: boolean) => {
@@ -159,7 +161,8 @@ export function AppShell({
     </nav>
   );
   const brandNode = brand != null && (
-    <a className="cfui-brand" href={isSafeHref(brandHref) ? brandHref : '/'}>
+    <a className="cfui-brand" href={isSafeHref(brandHref) ? brandHref : '/'}
+      title={typeof brand === 'string' ? brand : undefined}>
       <span className="cfui-brand-content">{brand}</span>
     </a>
   );
@@ -173,7 +176,7 @@ export function AppShell({
       <a className="cfui-skip" href={`#${id}`}>
         {text.skip}
       </a>
-      <aside className="cfui-sidebar">
+      <aside className="cfui-sidebar" style={{ width: collapsed ? undefined : width }}>
         {brandNode}
         {navigation(false)}
         {footer && <div className="cfui-footer">{footer}</div>}
@@ -198,6 +201,10 @@ export function AppShell({
             {collapsed ? text.expand : text.collapse}
           </span>
         </button>
+        {!collapsed && (
+          <div {...handle} className="cfui-resize"
+            aria-label={zh ? '调整侧栏宽度' : 'Resize sidebar'} />
+        )}
       </aside>
       <div className="cfui-body">
         <header className="cfui-header" data-empty={header == null}>
