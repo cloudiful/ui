@@ -58,7 +58,7 @@
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border-radius: 999px;
+    border-radius: var(--cfui-radius-pill, 999px);
     background: var(--cfui-filter-badge-bg);
     color: var(--cfui-filter-badge-text);
     font-size: 12px;
