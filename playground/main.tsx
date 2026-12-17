@@ -22,7 +22,7 @@ function Preferences() {
     <SettingsSection heading="大额申请提醒">
       <FormField layout="row" label="接收通知" htmlFor="enabled"><Switch id="enabled" defaultChecked /></FormField>
       <FormField label="提醒金额（元）" htmlFor="limit" errorId="error" error={invalid ? '请输入大于零的金额' : null}>
-        <Input id="limit" type="number" value={limit} aria-invalid={invalid} aria-describedby={invalid ? 'error' : undefined} onChange={event => setLimit(event.target.value)} />
+        {props => <Input {...props} type="number" value={limit} onChange={event => setLimit(event.target.value)} />}
       </FormField>
       <FormField label="发送频率" htmlFor="frequency">
         <Select id="frequency"><option>立即通知</option><option>每日汇总</option></Select>

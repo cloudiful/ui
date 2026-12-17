@@ -1,4 +1,10 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+
+type FieldControlProps = {
+  id: string;
+  'aria-invalid'?: true;
+  'aria-describedby'?: string;
+};
 
 export interface FormFieldProps {
   label: ReactNode;
@@ -8,17 +14,31 @@ export interface FormFieldProps {
   hintId?: string;
   error?: ReactNode;
   errorId?: string;
-  children: ReactNode;
+  children: ReactNode | ((props: FieldControlProps) => ReactNode);
+}
+
+function hasMessage(value: ReactNode) {
+  return value != null && typeof value !== 'boolean' && value !== '';
 }
 
 export function FormField({ label, htmlFor, layout = 'stacked', hint, hintId, error, errorId, children }: FormFieldProps) {
+  const id = useId();
+  const renderControl = typeof children === 'function';
+  const hintRef = renderControl ? hintId || `${id}-hint` : hintId;
+  const errorRef = renderControl ? errorId || `${id}-error` : errorId;
+  const showHint = renderControl ? hasMessage(hint) : hint != null;
+  const showError = renderControl ? hasMessage(error) : error != null;
   return (
     <div className="cfui-field" data-layout={layout}>
       <label htmlFor={htmlFor}>{label}</label>
       <div className="cfui-field-body">
-        {children}
-        {hint != null && <div className="cfui-field-hint" id={hintId}>{hint}</div>}
-        {error != null && <div className="cfui-field-error" id={errorId}>{error}</div>}
+        {renderControl ? children({
+          id: htmlFor,
+          'aria-invalid': showError || undefined,
+          'aria-describedby': [showHint && hintRef, showError && errorRef].filter(Boolean).join(' ') || undefined,
+        }) : children}
+        {showHint && <div className="cfui-field-hint" id={hintRef}>{hint}</div>}
+        {showError && <div className="cfui-field-error" id={errorRef}>{error}</div>}
       </div>
     </div>
   );

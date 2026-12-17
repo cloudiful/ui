@@ -75,7 +75,7 @@ export function Requests() {
       <DataTableView table={table} label="费用申请" maxHeight="clamp(280px, 100dvh - 320px, 760px)" tableProps={{ style: { minWidth: 760 } }}
         emptyContent={<EmptyState action={<Button onClick={reset}>清空筛选</Button>}>没有匹配的申请</EmptyState>}
         headerProps={({ column }) => ({ 'data-numeric': column.id === 'amount', className: column.id === 'title' ? 'preview-request-title' : undefined })}
-        cellProps={({ column }) => ({ 'data-numeric': column.id === 'amount' })}
+        cellProps={({ column }) => ({ 'data-numeric': column.id === 'amount', style: column.id === 'amount' || column.id === 'date' ? { whiteSpace: 'nowrap' } : undefined })}
         leadingColumn={{ header: null, headerProps: { style: { width: 52 } }, cell: ({ original }) => <Actions item={original} show={() => select(original)} /> }}
         wrapRow={({ original }, row) => <ContextMenu>
           <RowContextMenuTrigger>{row}</RowContextMenuTrigger>

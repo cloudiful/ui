@@ -37,6 +37,10 @@
     min-width: 0;
     max-width: 100%;
   }
+  .cfui-filter-basic > form {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
   .cfui-filter-actions {
     display: flex;
     flex-wrap: wrap;
@@ -88,7 +92,7 @@
     gap: 12px;
   }
   @container cfui-filter (max-width: 640px) {
-    .cfui-filter-basic { flex-basis: 9em; }
+    .cfui-filter-basic:has(> input.cfui-control-field:only-child) { flex-basis: 9em; }
     .cfui-filter-basic > input.cfui-control-field { flex: 1 1 8em; }
     .cfui-filter-row { gap: 8px; }
   }
