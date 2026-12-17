@@ -1,6 +1,33 @@
 @import '../controls/styles.css';
 
 @layer base {
+  .cfui-list-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+  .cfui-list-layout > * { flex: none; min-width: 0; }
+  .cfui-list-layout > .cfui-list-toolbar { margin-bottom: 12px; }
+  .cfui-list-layout > .cfui-list-body { flex: 1 1 0; min-height: 12rem; }
+  .cfui-table-container[data-fill] {
+    container-type: size;
+    contain-intrinsic-block-size: 12rem;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+  }
+  .cfui-table-container[data-fill] > .cfui-table > tbody > tr > .cfui-table-empty {
+    height: calc(100cqh - var(--cfui-header-height, 0px));
+    padding-block: 8px;
+    border-bottom: 0;
+    vertical-align: middle;
+  }
+  .cfui-table-container[data-fill] .cfui-table-empty > :is(.cfui-state, .cfui-table-message) {
+    inset-inline: 16px;
+    width: calc(var(--cfui-port-width, 100%) - 32px);
+  }
   .cfui-table-container,
   .cfui-table-pagination {
     --cfui-table-bg: var(--cfui-side, #181e28);

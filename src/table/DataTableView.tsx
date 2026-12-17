@@ -23,6 +23,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
   emptyContent: ReactNode;
   loadingContent?: ReactNode;
   busy?: boolean;
+  fill?: boolean;
   maxHeight?: CSSProperties['maxHeight'];
   density?: TableDensity;
   className?: string;
@@ -39,7 +40,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
 }
 
 export function DataTableView<TFeatures extends TableFeatures, TData extends RowData>({
-  table, label, emptyContent, loadingContent, busy = false, density = 'default', maxHeight,
+  table, label, emptyContent, loadingContent, busy = false, density = 'default', fill = false, maxHeight,
   className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, wrapRow, leadingColumn, renderDetail, detailCellProps, colGroup,
 }: DataTableViewProps<TFeatures, TData>) {
   const { className: tableClassName, ...nativeTableProps } = tableProps ?? {};
@@ -80,7 +81,7 @@ export function DataTableView<TFeatures extends TableFeatures, TData extends Row
   }, []);
   return (
     <div ref={container} className={`cfui-table-container ${className}`} data-density={density}
-      style={{ maxHeight }} data-bounded={maxHeight != null || undefined}
+      style={{ maxHeight }} data-fill={fill || undefined} data-bounded={fill || maxHeight != null || undefined}
       role={overflow ? 'region' : undefined} aria-label={overflow ? label : undefined} tabIndex={overflow ? 0 : undefined}>
       <table className={`cfui-table ${tableClassName ?? ''}`} aria-label={label} aria-busy={busy} {...nativeTableProps}>
         {colGroup}

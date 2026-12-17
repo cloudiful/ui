@@ -15,4 +15,6 @@
 @media (max-width: 760px) {
   .preview-request-title { width: clamp(154px, 100vw - 166px, 228px); }
 }
+.preview-filters .cfui-filter-basic { flex-basis: 7em; }
+.preview-filters input { width: 100%; }
 .preview-reset { padding-inline: 8px; }

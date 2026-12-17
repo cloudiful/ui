@@ -65,9 +65,9 @@ function Preview() {
         setOpen(true);
       } }]} />}
     />}>
-    <section className="preview-screen">
-      {page.key === 'requests' ? <Requests /> : page.key === 'settings' ? <Preferences /> : <Messages />}
-    </section>
+    {page.key === 'requests' ? <Requests /> : (
+      <section className="preview-screen">{page.key === 'settings' ? <Preferences /> : <Messages />}</section>
+    )}
     <Sheet title="审批规则" open={open} onOpenChange={setOpen} closeLabel="关闭" onCloseAutoFocus={event => { event.preventDefault(); help.current?.focus(); }}>
       单笔费用达到 10,000 元时，部门审批通过后还需财务复核。
     </Sheet>

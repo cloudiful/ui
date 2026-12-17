@@ -22,6 +22,8 @@ export interface TablePaginationProps {
   labels: TablePaginationLabels;
   summary?: ReactNode;
   hideSinglePageNavigation?: boolean;
+  total?: number;
+  hideWhenEmpty?: boolean;
   disabled?: boolean;
   density?: TableDensity;
   className?: string;
@@ -30,8 +32,9 @@ export interface TablePaginationProps {
 export function TablePagination({
   pageIndex, pageCount, pageSize, pageSizeOptions, onPageChange, onPageSizeChange,
   label, labels, summary, disabled = false, density = 'default', className = '',
-  hideSinglePageNavigation = false,
+  hideSinglePageNavigation = false, total, hideWhenEmpty = false,
 }: TablePaginationProps) {
+  if (hideWhenEmpty && total === 0) return null;
   const showPages = !hideSinglePageNavigation || pageCount > 1;
   if (!showPages && summary == null && !(onPageSizeChange && pageSizeOptions)) return null;
   const current = Math.max(0, Math.min(pageIndex, pageCount - 1));
