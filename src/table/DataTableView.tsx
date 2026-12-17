@@ -1,6 +1,7 @@
 import { row_getVisibleCells, column_getIsVisible } from '@tanstack/react-table/static-functions';
 import type { Cell, Header, ReactTable, Row, RowData, TableFeatures } from '@tanstack/react-table';
-import { Fragment, type HTMLAttributes, type ReactElement, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
+import { EmptyState, ErrorState, LoadingState } from '../feedback';
+import { Fragment, isValidElement, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
 
 export type TableDensity = 'default' | 'compact';
 export type NativeTableProps<T> = T & { [key: `data-${string}`]: string | number | boolean | undefined };
@@ -22,6 +23,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
   emptyContent: ReactNode;
   loadingContent?: ReactNode;
   busy?: boolean;
+  maxHeight?: CSSProperties['maxHeight'];
   density?: TableDensity;
   className?: string;
   tableProps?: NativeTableProps<TableHTMLAttributes<HTMLTableElement>>;
@@ -37,7 +39,7 @@ export interface DataTableViewProps<TFeatures extends TableFeatures, TData exten
 }
 
 export function DataTableView<TFeatures extends TableFeatures, TData extends RowData>({
-  table, label, emptyContent, loadingContent, busy = false, density = 'default',
+  table, label, emptyContent, loadingContent, busy = false, density = 'default', maxHeight,
   className = '', tableProps, headerProps, renderHeader, cellProps, rowProps, wrapRow, leadingColumn, renderDetail, detailCellProps, colGroup,
 }: DataTableViewProps<TFeatures, TData>) {
   const { className: tableClassName, ...nativeTableProps } = tableProps ?? {};
@@ -45,8 +47,41 @@ export function DataTableView<TFeatures extends TableFeatures, TData extends Row
   const headerGroups = table.getHeaderGroups();
   const visibleLeafCount = table.getAllLeafColumns().filter(column => column_getIsVisible(column)).length;
   const bodyColumnCount = Math.max(1, visibleLeafCount + (leadingColumn ? 1 : 0));
+  const message = busy ? loadingContent ?? emptyContent : emptyContent;
+  const directState = isValidElement(message) &&
+    (message.type === EmptyState || message.type === ErrorState || message.type === LoadingState);
+  const container = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    const port = container.current!;
+    const grid = port.querySelector('table')!;
+    const edges = () => {
+      const end = port.scrollWidth - port.clientWidth;
+      const left = getComputedStyle(port).direction === 'rtl' ? end + port.scrollLeft : port.scrollLeft;
+      port.toggleAttribute('data-more-left', left > 0.5);
+      port.toggleAttribute('data-more-right', left < end - 0.5);
+    };
+    const measure = () => {
+      port.style.setProperty('--cfui-port-width', `${port.clientWidth}px`);
+      port.style.setProperty('--cfui-header-height', `${grid.tHead?.offsetHeight ?? 0}px`);
+      setOverflow(port.scrollWidth > port.clientWidth || port.scrollHeight > port.clientHeight);
+      edges();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(port);
+    observer.observe(grid);
+    if (grid.tHead) observer.observe(grid.tHead);
+    measure();
+    port.addEventListener('scroll', edges);
+    return () => {
+      observer.disconnect();
+      port.removeEventListener('scroll', edges);
+    };
+  }, []);
   return (
-    <div className={`cfui-table-container ${className}`} data-density={density}>
+    <div ref={container} className={`cfui-table-container ${className}`} data-density={density}
+      style={{ maxHeight }} data-bounded={maxHeight != null || undefined}
+      role={overflow ? 'region' : undefined} aria-label={overflow ? label : undefined} tabIndex={overflow ? 0 : undefined}>
       <table className={`cfui-table ${tableClassName ?? ''}`} aria-label={label} aria-busy={busy} {...nativeTableProps}>
         {colGroup}
         <thead>
@@ -84,7 +119,9 @@ export function DataTableView<TFeatures extends TableFeatures, TData extends Row
               </Fragment>
             );
           }) : (
-            <tr><td className="cfui-table-empty" colSpan={bodyColumnCount}>{busy ? loadingContent ?? emptyContent : emptyContent}</td></tr>
+            <tr><td className="cfui-table-empty" colSpan={bodyColumnCount}>
+              {directState ? message : <div className="cfui-table-message">{message}</div>}
+            </td></tr>
           )}
         </tbody>
       </table>

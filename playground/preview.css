@@ -10,7 +10,11 @@
 .preview { margin: 0; }
 .preview-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .preview-screen form { max-width: 520px; }
+.preview-request-title { width: clamp(154px, 30vw, 396px); }
 .preview-meta { display: block; color: var(--cfui-muted); font-size: 12px; margin-top: 2px; }
+@media (max-width: 760px) {
+  .preview-request-title { width: clamp(154px, 100vw - 166px, 228px); }
+}
 @media (max-width: 480px) {
   .preview-screen input[type='search'] { flex-basis: 100%; }
 }
