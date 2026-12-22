@@ -8,6 +8,7 @@ type FieldControlProps = {
 
 export interface FormFieldProps {
   label: ReactNode;
+  labelAction?: ReactNode;
   htmlFor: string;
   layout?: 'stacked' | 'row';
   hint?: ReactNode;
@@ -21,7 +22,7 @@ function hasMessage(value: ReactNode) {
   return value != null && typeof value !== 'boolean' && value !== '';
 }
 
-export function FormField({ label, htmlFor, layout = 'stacked', hint, hintId, error, errorId, children }: FormFieldProps) {
+export function FormField({ label, htmlFor, layout = 'stacked', hint, hintId, error, errorId, children, labelAction }: FormFieldProps) {
   const id = useId();
   const renderControl = typeof children === 'function';
   const hintRef = renderControl ? hintId || `${id}-hint` : hintId;
@@ -30,7 +31,9 @@ export function FormField({ label, htmlFor, layout = 'stacked', hint, hintId, er
   const showError = renderControl ? hasMessage(error) : error != null;
   return (
     <div className="cfui-field" data-layout={layout}>
-      <label htmlFor={htmlFor}>{label}</label>
+      {labelAction == null ? <label htmlFor={htmlFor}>{label}</label> : (
+        <div className="cfui-field-caption"><label htmlFor={htmlFor}>{label}</label>{labelAction}</div>
+      )}
       <div className="cfui-field-body">
         {renderControl ? children({
           id: htmlFor,
@@ -49,6 +52,55 @@ export interface SettingsSectionProps {
   description?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
+}
+
+export interface SettingsLayoutProps {
+  navigation?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+}
+
+export function SettingsLayout({ navigation, children, footer }: SettingsLayoutProps) {
+  return <div className="cfui-settings-layout">
+    <div className="cfui-settings-columns">
+      {navigation != null && <div className="cfui-settings-nav">{navigation}</div>}
+      <div className="cfui-settings-content">{children}</div>
+    </div>
+    {footer != null && <div className="cfui-settings-footer">{footer}</div>}
+  </div>;
+}
+
+export interface SettingsCardProps extends SettingsSectionProps {
+  id?: string;
+  icon?: ReactNode;
+  compact?: boolean;
+}
+
+export function SettingsCard({ id, icon, compact, heading, ...section }: SettingsCardProps) {
+  return <div id={id} className="cfui-settings-card" data-compact={compact || undefined}>
+    <SettingsSection {...section} heading={icon == null ? heading : (
+      <span className="cfui-field-caption"><span aria-hidden="true">{icon}</span>{heading}</span>
+    )} />
+  </div>;
+}
+
+export type SettingsFieldRowProps = Omit<FormFieldProps, 'layout'> | (
+  Omit<FormFieldProps, 'layout' | 'htmlFor' | 'children'> & { htmlFor?: never; children: ReactNode }
+);
+
+export function SettingsFieldRow(props: SettingsFieldRowProps) {
+  const id = useId();
+  if (props.htmlFor !== undefined) return <FormField {...props} layout="row" />;
+  const { label, labelAction, hint, error, children, hintId = `${id}-hint`, errorId = `${id}-error` } = props;
+  return <div className="cfui-field" data-layout="row" role="group" aria-labelledby={id}
+    aria-describedby={[hasMessage(hint) && hintId, hasMessage(error) && errorId].filter(Boolean).join(' ') || undefined}>
+    <div className="cfui-field-caption"><span id={id}>{label}</span>{labelAction}</div>
+    <div className="cfui-field-body">
+      {children}
+      {hasMessage(hint) && <div className="cfui-field-hint" id={hintId}>{hint}</div>}
+      {hasMessage(error) && <div className="cfui-field-error" id={errorId}>{error}</div>}
+    </div>
+  </div>;
 }
 
 export function SettingsSection({ heading, description, actions, children }: SettingsSectionProps) {

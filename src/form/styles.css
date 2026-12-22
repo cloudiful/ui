@@ -15,7 +15,48 @@
   }
   .cfui-settings { gap: 16px; }
   .cfui-field { gap: 6px; }
-  .cfui-field > label { font-weight: 500; }
+  .cfui-field > label, .cfui-field-caption label { font-weight: 500; }
+  .cfui-field-caption { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .cfui-field-caption > [aria-hidden] { display: inline-flex; color: var(--cfui-muted, #a5b1c3); }
+  .cfui-settings-layout { container-type: inline-size; min-width: 0; }
+  .cfui-settings-columns, .cfui-settings-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    min-width: 0;
+    gap: 12px;
+  }
+  .cfui-settings-nav { min-width: 0; overflow-x: auto; }
+  @container (min-width: 48rem) {
+    .cfui-settings-columns:has(> .cfui-settings-nav) { grid-template-columns: 11rem minmax(0, 1fr); }
+  }
+  .cfui-settings-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--cfui-line, #2a3240);
+  }
+  .cfui-settings-card {
+    min-width: 0;
+    padding: 12px;
+    background: var(--cfui-side, #181e28);
+    border: 1px solid var(--cfui-line, #2a3240);
+    border-radius: var(--cfui-radius, 6px);
+  }
+  .cfui-settings-card[data-compact] > .cfui-settings { gap: 8px; }
+  .cfui-settings-card:not([data-compact]) { padding: 18px; }
+  .cfui-settings-card:not([data-compact]) > .cfui-settings > .cfui-settings-header {
+    border-bottom: 1px solid var(--cfui-line, #2a3240);
+    padding-bottom: 12px;
+  }
+  .cfui-settings-card .cfui-field-caption > [aria-hidden] { color: var(--cfui-accent, #99c4ff); }
+  .cfui-settings-card .cfui-control-field { background: var(--cfui-bg, #10141b); }
+  .cfui-settings-card[data-compact] .cfui-settings-copy > h2 { font-size: 14px; }
   .cfui-settings-header, .cfui-settings-actions {
     display: flex;
     flex-wrap: wrap;
@@ -31,6 +72,6 @@
   .cfui-field-body > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
   @media (min-width: 640px) {
     .cfui-field[data-layout='row'] { grid-template-columns: min(32%, 14rem) minmax(0, 1fr); gap: 12px; }
-    .cfui-field[data-layout='row'] > label { padding-top: 4px; }
+    .cfui-field[data-layout='row'] > :is(label, .cfui-field-caption) { padding-top: 4px; }
   }
 }
