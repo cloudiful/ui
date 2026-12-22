@@ -1,0 +1,9 @@
+[package]
+name = "cloudiful-ui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune.git", rev = "63e0174a657e891879ac6d54af556c088b9a9f9e" }
+rune-kit = { git = "https://github.com/anomalyco/rune.git", rev = "63e0174a657e891879ac6d54af556c088b9a9f9e", default-features = false }
