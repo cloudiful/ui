@@ -1,0 +1,106 @@
+@import '../controls/styles.css';
+
+@layer base {
+  .cfui-consent {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: clamp(16px, 6vh, 64px) 16px;
+    background: var(--cfui-bg, #10141b);
+    color: var(--cfui-ink, #e6ebf3);
+    font: 14px/1.5 var(--cfui-font-sans, system-ui, sans-serif);
+  }
+  .cfui-consent-body, .cfui-consent-identity, .cfui-client, .cfui-consent-fields,
+  .cfui-permissions, .cfui-authorized-apps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 12px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .cfui-consent-body {
+    --consent-pad: 24px;
+    max-width: 35rem;
+    margin-inline: auto;
+    gap: 0;
+    background: var(--cfui-side, #181e28);
+    border: 1px solid var(--cfui-line, #2a3240);
+    border-radius: 12px;
+  }
+  .cfui-consent-header { padding: var(--consent-pad); border-bottom: 1px solid var(--cfui-line, #2a3240); }
+  .cfui-consent-header h1 { font-size: 21px; line-height: 1.35; font-weight: 600; margin: 0 0 8px; }
+  .cfui-consent-meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+    color: var(--cfui-muted, #a5b1c3);
+    font-size: 13px;
+  }
+  .cfui-consent-meta svg { margin-top: 2px; }
+  .cfui-consent-meta bdi { color: var(--cfui-ink, #e6ebf3); }
+  .cfui-consent-identity { gap: 10px; padding: 20px var(--consent-pad); }
+  .cfui-consent-notice { font-size: 13px; }
+  .cfui-consent-details, .cfui-consent-error { padding: 0 var(--consent-pad) 16px; }
+  .cfui-consent-details { color: var(--cfui-muted, #a5b1c3); font-size: 13px; }
+  .cfui-consent-body summary { cursor: pointer; padding-block: 4px; }
+  .cfui-consent-body summary:focus-visible { outline: 2px solid var(--cfui-accent, #99c4ff); }
+  .cfui-client-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+  .cfui-client-icon {
+    display: grid;
+    place-items: center;
+    color: var(--cfui-accent, #99c4ff);
+    background: var(--cfui-active, #243956);
+    border-radius: 9px;
+    width: 36px;
+    height: 36px;
+  }
+  .cfui-consent-identity .cfui-client-name { font-size: 16px; }
+  .cfui-consent-identity .cfui-client-icon { width: 44px; height: 44px; }
+  .cfui-client { gap: 2px; }
+  .cfui-client-name, .cfui-consent-actions, .cfui-apps-toolbar, .cfui-apps-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cfui-client-host, .cfui-consent-actions > span { color: var(--cfui-muted, #a5b1c3); font-size: 13px; }
+  .cfui-consent-actions {
+    border-top: 1px solid var(--cfui-line, #2a3240);
+    padding: 16px var(--consent-pad) max(16px, env(safe-area-inset-bottom));
+    border-radius: 0 0 12px 12px;
+    justify-content: flex-end;
+    background: var(--cfui-side, #181e28);
+  }
+  .cfui-consent-actions > span { margin-inline-end: auto; }
+  .cfui-apps-actions { margin-inline-start: auto; }
+  .cfui-permissions, .cfui-consent-fields { border: 0; margin: 0; padding: 0; }
+  .cfui-consent-fields { padding: 0 var(--consent-pad) 16px; }
+  .cfui-permissions { gap: 2px; }
+  .cfui-permissions > legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+  .cfui-permissions > details > .cfui-permission { margin-inline-start: 16px; }
+  .cfui-permission {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding-inline: 10px;
+    border-radius: var(--cfui-radius, 6px);
+    cursor: pointer;
+  }
+  .cfui-permission > svg { flex: none; margin-inline-start: auto; }
+  .cfui-permission:has(input:checked) { background: var(--cfui-active, #243956); }
+  @media (hover: hover) {
+    .cfui-permission:has(input:enabled):hover { box-shadow: inset 0 0 0 1px var(--cfui-control-border, #73849a); }
+  }
+  .cfui-permission:has(input:disabled) { cursor: not-allowed; color: var(--cfui-muted, #a5b1c3); }
+  .cfui-auth-danger { color: var(--cfui-danger, #fca5a5); }
+  @media (max-width: 640px) {
+    .cfui-consent { padding: 0; background: var(--cfui-side, #181e28); }
+    .cfui-consent-body { --consent-pad: 18px; border: 0; }
+    .cfui-permission { min-height: 44px; }
+    .cfui-consent-actions button { min-height: 42px; }
+    .cfui-consent-actions { position: sticky; bottom: 0; z-index: 1; }
+    .cfui-consent-fields :focus { scroll-margin-block-end: 7rem; }
+  }
+}

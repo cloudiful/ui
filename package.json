@@ -8,6 +8,10 @@
     "./styles.css": "./src/styles.css",
     "./controls": "./src/controls/index.ts",
     "./controls.css": "./src/controls/styles.css",
+    "./tabs": "./src/tabs/index.tsx",
+    "./tabs.css": "./src/tabs/styles.css",
+    "./auth": "./src/auth/index.tsx",
+    "./auth.css": "./src/auth/styles.css",
     "./tooltip": "./src/controls/tooltip.tsx",
     "./table": "./src/table/index.ts",
     "./table.css": "./src/table/styles.css",
@@ -29,7 +33,7 @@
     "typecheck": "bun check --no-script",
     "lint": "bun lint --no-script src playground",
     "dev": "vite --host 127.0.0.1",
-    "build": "bun build src/index.ts src/controls/index.ts src/controls/tooltip.tsx src/table/index.ts src/filter/index.ts src/menu/index.ts src/overlay/index.tsx src/feedback/index.tsx src/form/index.tsx --external radix-ui --external @tanstack/react-table --outdir dist --target browser --external react --external react-dom --external lucide-react --external @radix-ui/react-dialog"
+    "build": "bun build src/index.ts src/controls/index.ts src/controls/tooltip.tsx src/table/index.ts src/filter/index.ts src/menu/index.ts src/overlay/index.tsx src/feedback/index.tsx src/form/index.tsx src/tabs/index.tsx src/auth/index.tsx --external radix-ui --external @tanstack/react-table --outdir dist --target browser --external react --external react-dom --external lucide-react --external @radix-ui/react-dialog"
   },
   "peerDependenciesMeta": {
     "radix-ui": { "optional": true },

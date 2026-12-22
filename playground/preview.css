@@ -4,12 +4,14 @@
 @import '@cloudiful/ui/table.css';
 @import '@cloudiful/ui/menu.css';
 @import '@cloudiful/ui/form.css';
+@import '@cloudiful/ui/auth.css';
+@import '@cloudiful/ui/tabs.css';
 @import '@cloudiful/ui/overlay.css';
 @import '@cloudiful/ui/feedback.css';
 
 .preview { margin: 0; }
 .preview-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.preview-screen form { max-width: 520px; }
+.preview-settings { max-width: 48rem; min-width: 0; }
 .preview-request-title { width: clamp(154px, 30vw, 396px); }
 .preview-meta { display: block; color: var(--cfui-muted); font-size: 12px; margin-top: 2px; }
 @media (max-width: 760px) {

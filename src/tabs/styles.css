@@ -1,0 +1,28 @@
+@layer base {
+  .cfui-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+    border-bottom: 1px solid var(--cfui-line, #2a3240);
+  }
+  .cfui-tabs[data-orientation='vertical'] { flex-direction: column; border: 0; }
+  .cfui-tab {
+    font: inherit;
+    font-weight: 500;
+    min-height: 40px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 6px 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--cfui-muted, #a5b1c3);
+    background: transparent;
+    cursor: pointer;
+  }
+  .cfui-tab[data-orientation='vertical'] { text-align: start; border: 0; border-inline-start: 2px solid transparent; }
+  .cfui-tab:enabled:hover { background: var(--cfui-side, #181e28); }
+  .cfui-tab[data-state='active'] { border-color: var(--cfui-accent, #99c4ff); color: var(--cfui-ink, #e6ebf3); }
+  .cfui-tab:focus-visible { outline: 2px solid var(--cfui-accent, #99c4ff); outline-offset: -3px; }
+  .cfui-tab:disabled { opacity: .5; cursor: not-allowed; }
+}

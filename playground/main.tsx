@@ -4,7 +4,9 @@ import { Bell, ListChecks, Settings } from 'lucide-react';
 import { AppShell, Header, HeaderNav } from '@cloudiful/ui';
 import { Button, Input, Select, Switch } from '@cloudiful/ui/controls';
 import { Alert } from '@cloudiful/ui/feedback';
-import { FormField, SettingsSection } from '@cloudiful/ui/form';
+import { SettingsCard, SettingsFieldRow, SettingsLayout } from '@cloudiful/ui/form';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cloudiful/ui/tabs';
+import { AppsPreview, ConsentPreview } from './Authorization';
 import { ConfirmDialog, Sheet } from '@cloudiful/ui/overlay';
 import { Requests } from './Requests';
 import './preview.css';
@@ -12,23 +14,34 @@ import './preview.css';
 const items = [
   { key: 'requests', label: '费用申请', href: '/', icon: <ListChecks size={18} /> },
   { key: 'alerts', label: '消息中心', href: '/alerts', icon: <Bell size={18} /> },
-  { key: 'settings', label: '通知设置', href: '/settings', icon: <Settings size={18} /> },
+  { key: 'settings', label: '设置', href: '/settings', icon: <Settings size={18} /> },
 ];
 
 function Preferences() {
   const [limit, setLimit] = useState('5000');
+  const [enabled, setEnabled] = useState(true);
+  const [frequency, setFrequency] = useState('立即通知');
   const invalid = !(Number(limit) > 0);
-  return <form onSubmit={event => event.preventDefault()}>
-    <SettingsSection heading="大额申请提醒">
-      <FormField layout="row" label="接收通知" htmlFor="enabled"><Switch id="enabled" defaultChecked /></FormField>
-      <FormField label="提醒金额（元）" htmlFor="limit" errorId="error" error={invalid ? '请输入大于零的金额' : null}>
+  return <Tabs defaultValue="notifications" className="preview-settings">
+    <SettingsLayout>
+    <TabsList aria-label="设置">
+      <TabsTrigger value="notifications">通知设置</TabsTrigger>
+      <TabsTrigger value="apps">已授权应用</TabsTrigger>
+    </TabsList>
+    <TabsContent value="notifications">
+    <SettingsCard heading="大额申请提醒" icon={<Bell size={16} />}>
+      <SettingsFieldRow label="接收通知" htmlFor="enabled"><Switch id="enabled" checked={enabled} onChange={event => setEnabled(event.target.checked)} /></SettingsFieldRow>
+      <SettingsFieldRow label="提醒金额（元）" htmlFor="limit" errorId="error" error={invalid ? '请输入大于零的金额' : null}>
         {props => <Input {...props} type="number" value={limit} onChange={event => setLimit(event.target.value)} />}
-      </FormField>
-      <FormField label="发送频率" htmlFor="frequency">
-        <Select id="frequency"><option>立即通知</option><option>每日汇总</option></Select>
-      </FormField>
-    </SettingsSection>
-  </form>;
+      </SettingsFieldRow>
+      <SettingsFieldRow label="发送频率" htmlFor="frequency">
+        <Select id="frequency" value={frequency} onChange={event => setFrequency(event.target.value)}><option>立即通知</option><option>每日汇总</option></Select>
+      </SettingsFieldRow>
+    </SettingsCard>
+    </TabsContent>
+    <TabsContent value="apps"><AppsPreview /></TabsContent>
+    </SettingsLayout>
+  </Tabs>;
 }
 
 function Messages() {
@@ -74,4 +87,4 @@ function Preview() {
   </AppShell>;
 }
 
-createRoot(document.getElementById('root')!).render(<Preview />);
+createRoot(document.getElementById('root')!).render(location.pathname === '/authorize' ? <ConsentPreview /> : <Preview />);
