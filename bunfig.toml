@@ -68,3 +68,6 @@
 "require-yield" = "error"
 "use-isnan" = "error"
 "valid-typeof" = "error"
+
+[run]
+bun = true
