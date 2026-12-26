@@ -10,7 +10,6 @@ use std::time::Duration;
 
 #[derive(Default)]
 struct Gallery {
-    saved_plan: Option<Box<Gallery>>,
     count: usize,
     dark: bool,
     help: bool,
@@ -29,9 +28,7 @@ impl Gallery {
     fn toggle(&mut self) {
         self.encryption.toggle(self.encrypt, self.speed);
         self.encrypt = !self.encrypt;
-        if self.saved_plan.is_some() {
-            return;
-        }
+
         self.password = cloudiful_ui::secure_edit("");
         self.password.set_revealed(false);
         self.reviewed = false;
@@ -51,13 +48,6 @@ impl Gallery {
         self.password.set_revealed(!self.password.is_revealed());
         tx.focus_in("password", "input", false);
     }
-    fn switch_label(&self) -> &'static str {
-        if self.saved_plan.is_some() {
-            "Auto sync"
-        } else {
-            "Encrypt backup"
-        }
-    }
     fn notify(&mut self) {
         self.count += 1;
         self.notices.push(
@@ -74,6 +64,30 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
     s.speed.configure(cx);
     let k = kit(s.dark);
     let c = &k.c;
+    let page = col()
+        .w_full()
+        .h_full()
+        .fill(c.page)
+        .scroll(ScrollSpec::default())
+        .child(controls(s, &k));
+    let mut overlays = vec![];
+    if !s.notices.is_empty() {
+        overlays.push(
+            s.notices
+                .region(&k, cx.window_width(), 64., s.speed, |s: &mut Gallery| {
+                    &mut s.notices
+                }),
+        );
+    }
+    root(page, overlays).on_window_focus(|s: &mut Gallery, focused, _: &mut Tx| {
+        if !focused {
+            s.password.set_revealed(false);
+        }
+    })
+}
+
+fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
+    let c = &k.c;
     let theme = segmented_control(
         "theme",
         "Appearance",
@@ -81,73 +95,21 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
         usize::from(s.dark),
     )
     .on_pick(|s: &mut Gallery, index, _| s.dark = index == 1)
-    .build(&k);
-    let header = row()
-        .w_full()
-        .center_y()
-        .gap(space::SM)
-        .flex_wrap()
-        .child(
-            text(if s.saved_plan.is_some() {
-                "Interactions"
-            } else {
-                "Backup plan"
-            })
-            .font(heading(&k))
-            .color(c.text_base)
-            .grow(1.0),
-        )
-        .child(
-            secondary(if s.saved_plan.is_some() {
-                "Backup plan"
-            } else {
-                "Interactions"
-            })
-            .key("page")
-            .on_press(|s: &mut Gallery| {
-                s.password.set_revealed(false);
-                s.notices.clear();
-                if let Some(mut plan) = s.saved_plan.take() {
-                    plan.dark = s.dark;
-                    *s = *plan;
-                } else {
-                    let plan = std::mem::take(s);
-                    s.dark = plan.dark;
-                    s.saved_plan = Some(Box::new(plan));
-                    s.password = cloudiful_ui::secure_edit("demo-only");
-                }
-            })
-            .build(&k),
-        )
-        .child(theme);
+    .build(k);
     let switch = s
         .encryption
-        .control(&k, "encryption", s.encrypt, s.speed)
-        .label(s.switch_label())
+        .control(k, "encryption", s.encrypt, s.speed)
+        .label("Encrypt backup")
         .on_toggle(|s: &mut Gallery| {
             s.toggle();
         })
         .build();
     let mut encryption = col().w_full().gap(space::SM);
-    if s.saved_plan.is_some() {
-        let speed = segmented_control(
-            "speed",
-            "Animation speed",
-            &["Off", "0.1×", "1×", "3×"],
-            [0., 0.1, 1., 3.]
-                .iter()
-                .position(|v| *v == s.speed.factor())
-                .unwrap_or(2),
-        )
-        .on_pick(|s: &mut Gallery, i, _| s.speed = AnimationSpeed::from_tenths([0, 1, 10, 30][i]))
-        .build(&k);
-        encryption = encryption.child(settings_row("Animation speed", speed).build(&k));
-    }
-    encryption = encryption.child(settings_row(s.switch_label(), switch).build(&k));
-    if s.saved_plan.is_some() || s.encrypt {
+    encryption = encryption.child(settings_row("Encrypt backup", switch).build(k));
+    if s.encrypt {
         let visible = s.password.is_revealed();
         let eye = password_toggle(
-            &k,
+            k,
             "reveal",
             visible,
             if visible {
@@ -166,7 +128,7 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
                 .width(None)
                 .trailing(eye)
                 .on_edit(|s: &mut Gallery| &mut s.password)
-                .build(&k)
+                .build(k)
                 .key("password")
                 .w_full()
                 .on_focus_within_change(|s: &mut Gallery, focused, _| {
@@ -176,72 +138,44 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
                 }),
         );
     }
-    let content = col()
-        .w_full()
-        .padding(space::XL)
-        .gap(space::LG)
-        .child(header);
-    let content = if s.saved_plan.is_some() {
-        content.child(encryption).child(
-            row()
-                .w_full()
-                .gap(space::SM)
-                .flex_wrap()
-                .child(
-                    primary("Add toast")
-                        .key("add")
-                        .on_press(|s: &mut Gallery| s.notify())
-                        .build(&k),
-                )
-                .child(
-                    secondary("Add four")
-                        .key("burst")
-                        .on_press(|s: &mut Gallery| {
-                            for _ in 0..4 {
-                                s.notify();
-                            }
-                        })
-                        .build(&k),
-                )
-                .child(
-                    secondary("Dismiss all")
-                        .key("dismiss")
-                        .on_press(|s: &mut Gallery| s.notices.dismiss())
-                        .build(&k),
-                ),
-        )
-    } else {
-        plan(s, &k, content, encryption)
-    };
-    let page = col()
-        .w_full()
-        .h_full()
-        .fill(c.page)
-        .scroll(ScrollSpec::default())
-        .child(content);
-    let mut overlays = vec![];
-    if !s.notices.is_empty() {
-        overlays.push(s.notices.region(
-            &k,
-            cx.window_width(),
-            if s.saved_plan.is_some() {
-                (cx.window_height() - 230.).max(16.)
-            } else {
-                16.
-            },
-            s.speed,
-            |s: &mut Gallery| &mut s.notices,
-        ));
-    }
-    root(page, overlays).on_window_focus(|s: &mut Gallery, focused, _: &mut Tx| {
-        if !focused {
-            s.password.set_revealed(false);
-        }
-    })
-}
+    let speed = segmented_control(
+        "speed",
+        "Animation speed",
+        &["Off", "0.1×", "1×", "3×"],
+        [0., 0.1, 1., 3.]
+            .iter()
+            .position(|v| *v == s.speed.factor())
+            .unwrap_or(2),
+    )
+    .on_pick(|s: &mut Gallery, i, _| s.speed = AnimationSpeed::from_tenths([0, 1, 10, 30][i]))
+    .build(k);
 
-fn plan(s: &Gallery, k: &rune_kit::Kit, content: El, encryption: El) -> El {
-    let c = &k.c;
+    let toast_actions = row()
+        .w_full()
+        .gap(space::SM)
+        .flex_wrap()
+        .child(
+            primary("Add toast")
+                .key("add")
+                .on_press(|s: &mut Gallery| s.notify())
+                .build(k),
+        )
+        .child(
+            secondary("Add four")
+                .key("burst")
+                .on_press(|s: &mut Gallery| {
+                    for _ in 0..4 {
+                        s.notify();
+                    }
+                })
+                .build(k),
+        )
+        .child(
+            secondary("Dismiss all")
+                .key("dismiss")
+                .on_press(|s: &mut Gallery| s.notices.dismiss())
+                .build(k),
+        );
     let name = field(&s.draft)
         .key("name")
         .label("Plan name")
@@ -352,6 +286,7 @@ fn plan(s: &Gallery, k: &rune_kit::Kit, content: El, encryption: El) -> El {
                 .on_press(|s: &mut Gallery| {
                     *s = Gallery {
                         dark: s.dark,
+                        speed: s.speed,
                         ..Gallery::default()
                     }
                 })
@@ -367,28 +302,43 @@ fn plan(s: &Gallery, k: &rune_kit::Kit, content: El, encryption: El) -> El {
             .on_press(|s: &mut Gallery| s.reviewed = !s.reviewed)
             .build(k),
         );
-    content
+
+    let section = |title: &'static str| text(title).font(heading(k)).color(c.text_base);
+    let static_controls = col()
+        .w_full()
+        .gap(space::SM)
+        .child(
+            row()
+                .w_full()
+                .center_y()
+                .gap(space::SM)
+                .flex_wrap()
+                .child(section("Static controls").grow(1.0))
+                .child(theme),
+        )
         .child(stepper(["Source", "Plan", "Review"], if s.reviewed { 2 } else { 1 }).build(k))
+        .child(statuses);
+    let animated_controls = col()
+        .w_full()
+        .gap(space::MD)
+        .child(section("Animated controls"))
+        .child(settings_row("Animation speed", speed).build(k))
         .child(name)
         .child(encryption)
+        .child(toast_actions)
         .child(destinations)
         .child(frequency)
-        .child(
-            col()
-                .w_full()
-                .gap(space::SM)
-                .child(
-                    text("Backup statuses")
-                        .font(k.ty.ui_medium)
-                        .color(c.text_base),
-                )
-                .child(statuses),
-        )
-        .child(actions)
+        .child(actions);
+    col()
+        .w_full()
+        .padding(space::XL)
+        .gap(space::XL)
+        .child(static_controls)
+        .child(animated_controls)
 }
 
 fn main() {
-    let mut spec = AppSpec::new("Cloudiful controls", (620.0, 660.0), Gallery::default, view);
+    let mut spec = AppSpec::new("Cloudiful controls", (620.0, 840.0), Gallery::default, view);
     spec.poll = Some(|s, _, tx| {
         let changed = s.notices.poll(tx, WakeKey::new(1), s.speed, true);
         if s.encryption.poll(s.speed) {
