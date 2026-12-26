@@ -12,6 +12,16 @@ pub mod space {
     pub const XL: f32 = 24.0;
 }
 
+pub fn text_style(k: &Kit, size: f32, weight: f32) -> TextStyle {
+    let size = k.text_size(size);
+    TextStyle {
+        size,
+        weight,
+        line_height: size * 1.5,
+        ..k.ty.ui
+    }
+}
+
 pub fn heading(k: &Kit) -> TextStyle {
     TextStyle::new(k.text_size(20.0), 600.0).lh(k.text_size(28.0))
 }
@@ -168,7 +178,7 @@ fn palette_for(t: Tokens) -> Palette {
         bg_button_neutral: t.side,
         bg_icon_button_contrast: t.accent,
         bg_accent: t.active,
-        submit_highlight: white.alpha(0.16),
+        submit_highlight: Color::TRANSPARENT,
         submit_hover: overlay(0.14),
         submit_fg: t.accent_ink,
         submit_icon: t.accent_ink,
@@ -258,16 +268,16 @@ fn drop(y: f32, blur: f32, alpha: f32, dark: bool) -> Shadow {
 
 fn elevation_for(t: Tokens) -> Elevation {
     let mut elevation = Elevation::default().with_input(vec![ring(t.line)]);
-    elevation.raised = vec![drop(1.0, 3.0, 0.10, t.dark), ring(t.line)];
+    elevation.raised = vec![ring(t.line)];
     elevation.floating = vec![drop(4.0, 12.0, 0.14, t.dark), ring(t.line)];
     elevation.overlay = vec![drop(8.0, 32.0, 0.18, t.dark), ring(t.line)];
-    elevation.button_neutral = vec![ring(t.line)];
-    elevation.button_contrast = vec![];
-    elevation.elements = vec![drop(1.0, 2.0, 0.08, t.dark)];
+    elevation.button_neutral.clear();
+    elevation.button_contrast.clear();
+    elevation.elements.clear();
     elevation.switch_off = vec![ring(t.line)];
     elevation.switch_on = vec![];
     elevation.md = vec![drop(4.0, 12.0, 0.14, t.dark)];
-    elevation.knob = vec![drop(1.0, 2.0, 0.16, t.dark)];
+    elevation.knob.clear();
     elevation
 }
 
@@ -294,7 +304,7 @@ fn type_for(t: Tokens) -> Type {
 pub fn kit(dark: bool) -> Kit {
     let t = tokens(dark);
     let base = Kit::neutral(dark);
-    Kit {
+    let mut k = Kit {
         c: palette_for(t),
         elevation: elevation_for(t),
         ty: type_for(t),
@@ -307,5 +317,40 @@ pub fn kit(dark: bool) -> Kit {
         },
         invalid_text: true,
         ..base
-    }
+    };
+    k.motion.control = rune::Spring::new(0.26, 0.0);
+    k.motion.overlay = rune::Spring::new(0.28, 0.0);
+    k.motion.disclosure = rune::Spring::new(0.32, 0.0);
+    k.motion = k
+        .motion
+        .hover_motion(rune::Spring::new(0.14, 0.), k.motion.control)
+        .press_motion(rune::Spring::new(0.10, 0.), k.motion.control);
+    k.metrics.radio_look = Some(rune_kit::RadioLook {
+        checked_fill: Some(t.accent),
+        checked_border: Some(t.accent),
+        unchecked_border: Some(t.muted),
+        dot_fill: Some(t.accent_ink),
+        dot_size: 7.,
+        border_width: 1.,
+        ..rune_kit::RadioLook::flat(&k)
+    });
+    k.metrics.checkbox = Some(rune_kit::CheckboxColors {
+        fill: t.accent,
+        border: t.accent,
+        mark: t.accent_ink,
+        unchecked_border: Some(t.muted),
+        ..rune_kit::CheckboxColors::kit(&k)
+    });
+    k.metrics.switch_look = Some(rune_kit::SwitchLook::flat(&k));
+    k.metrics.segmented_look = Some(rune_kit::SegmentedLook {
+        indicator_fill: t.active,
+        active_ink: t.accent,
+        ..rune_kit::SegmentedLook::flat(&k)
+    });
+    k.metrics.progress = Some(rune_kit::ProgressMetrics {
+        border_width: 0.,
+        height: space::XS,
+        ..rune_kit::ProgressMetrics::kit(&k)
+    });
+    k
 }

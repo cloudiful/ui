@@ -1,7 +1,7 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use rune::{El, KeyEvent, TextEdit, Tx};
+use rune::{El, Icon, KeyEvent, TextEdit, Tx};
 use rune_kit::{Field, Kit, State, TextInput};
 
 pub fn secure_edit(text: impl Into<String>) -> TextEdit {
@@ -30,6 +30,21 @@ impl FieldBuilder {
         let label = label.into();
         self.input = self.input.label(label.clone());
         self.label = Some(label);
+        self
+    }
+
+    pub fn input_label(mut self, label: impl Into<String>) -> Self {
+        self.input = self.input.label(label.into());
+        self
+    }
+
+    pub fn leading_icon(mut self, icon: &'static Icon) -> Self {
+        self.input = self.input.leading_icon(icon);
+        self
+    }
+
+    pub fn trailing(mut self, control: El) -> Self {
+        self.input = self.input.trailing(control);
         self
     }
 
@@ -187,7 +202,18 @@ impl FieldBuilder {
         if self.invalid {
             input = input.invalid(true);
         }
-        let control = input.build(k);
+        let control = input.build(k).motion(k.motion.control);
+        if self.label.is_none()
+            && self.help.is_none()
+            && self.suffix.is_none()
+            && self.error.is_none()
+            && !self.info
+        {
+            return match self.key {
+                Some(key) => control.key(key),
+                None => control,
+            };
+        }
         let mut field = Field::new();
         if let Some(label) = self.label {
             field = field.label(label);
@@ -226,4 +252,50 @@ pub fn field(edit: &TextEdit) -> FieldBuilder {
 
 pub fn secure_field(edit: &TextEdit) -> FieldBuilder {
     field(edit).secure()
+}
+
+pub fn search_field(k: &Kit, edit: &TextEdit, label: impl Into<String>) -> FieldBuilder {
+    let label = label.into();
+    field(edit)
+        .input_label(label.clone())
+        .placeholder(label)
+        .leading_icon(k.glyph.search)
+}
+
+pub fn checkbox(checked: bool, label: impl Into<String>) -> rune_kit::Checkbox {
+    rune_kit::Checkbox::new(checked).label(label.into()).wrap()
+}
+
+pub fn select(
+    key: impl Into<String>,
+    label: impl Into<String>,
+    options: impl IntoIterator<Item = impl Into<rune_kit::SelectOption>>,
+) -> rune_kit::Select {
+    rune_kit::Select::options(key, options)
+        .label(label.into())
+        .appearance(rune_kit::SelectAppearance::Field)
+        .control_size(rune_kit::ControlSize::Small)
+        .press_on_return(true)
+        .popup_autofocus(true)
+}
+
+pub fn slider(
+    key: &'static str,
+    label: impl Into<String>,
+    value: f32,
+    range: std::ops::RangeInclusive<f32>,
+    step: f32,
+) -> rune_kit::Slider {
+    rune_kit::Slider::new(key, value)
+        .label(label.into())
+        .range(range)
+        .step(step)
+        .keyboard_step(step)
+}
+
+pub fn text_area(edit: &TextEdit, label: impl Into<String>) -> rune_kit::TextArea {
+    rune_kit::TextArea::new(edit)
+        .label(label.into())
+        .width(None)
+        .auto_grow(2, 6)
 }

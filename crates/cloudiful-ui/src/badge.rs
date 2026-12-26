@@ -32,7 +32,8 @@ impl BadgeBuilder {
             BadgeTone::Neutral => {
                 return badge
                     .colors(c.layer_01, c.text_base, Some(c.border_base))
-                    .build(k);
+                    .build(k)
+                    .motion(k.motion.control);
             }
             BadgeTone::Info => c.info,
             BadgeTone::Success => c.success,
@@ -42,5 +43,6 @@ impl BadgeBuilder {
         badge
             .colors(colors.bg, colors.fg, Some(colors.border))
             .build(k)
+            .motion(k.motion.control)
     }
 }

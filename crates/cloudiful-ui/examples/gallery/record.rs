@@ -50,6 +50,12 @@ impl Recording {
                     s.toggle();
                     s.password.set_revealed(true);
                     s.draft = rune::TextEdit::new("Project backup");
+                    s.include = true;
+                    s.folder = 1;
+                    s.replace = true;
+                    s.zip = true;
+                    s.compression = 65.;
+                    s.notes = rune::TextEdit::new("Weekly snapshot");
                     s.destination = 1;
                     s.schedule = 1;
                     s.help = true;
@@ -57,16 +63,36 @@ impl Recording {
                 1 => {
                     s.password.set_revealed(false);
                     s.reviewed = true;
+                    for key in ["folders-light", "folders-dark"] {
+                        tx.scroll_to_y(key, 105.);
+                    }
                     s.notices.dismiss();
                 }
-                2 | 3 => s.toggle(),
-                4 => s.notify(),
+                2 | 3 => {
+                    s.toggle();
+                    s.destination = self.step % 2;
+                    s.replace = s.destination == 1;
+                    if self.step == 2 {
+                        s.archive_format.open();
+                    } else {
+                        s.archive_format.close();
+                    }
+                    s.compression = if s.destination == 0 { 20. } else { 90. };
+                }
+                4 => {
+                    s.filter = rune::TextEdit::new("Downloads");
+                    s.notify();
+                }
                 5 => {
                     for _ in 0..4 {
                         s.notify();
                     }
                 }
                 6 => {
+                    s.filter = rune::TextEdit::default();
+                    for key in ["folders-light", "folders-dark"] {
+                        tx.scroll_to_y(key, 0.);
+                    }
                     s.notices.dismiss();
                 }
                 7 => {
@@ -82,6 +108,7 @@ impl Recording {
             }
             self.step += 1;
         }
+        tx.animated();
         self.pending = true;
         self.next = (ms / FRAME_MS + 1) * FRAME_MS;
         if let Some(&due) = times.get(self.step) {

@@ -37,7 +37,10 @@ impl Stepper {
             } else {
                 c.layer_01
             };
-            let item = row().role("listitem");
+            let item = row()
+                .key(format!("step-{i}"))
+                .role("listitem")
+                .motion(k.motion.control);
             let item = if active {
                 item.current(rune::Current::Step)
             } else {

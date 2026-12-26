@@ -1,38 +1,17 @@
-use crate::{AnimationSpeed, motion::animation_progress};
+use crate::{AnimationSpeed, motion::ValueMotion};
 use rune::el;
 use rune_kit::Kit;
-use std::time::Instant;
 
 #[derive(Default)]
-pub struct SwitchMotion(Option<(Instant, f32)>);
+pub struct SwitchMotion(ValueMotion);
 
 impl SwitchMotion {
-    fn progress(start: Instant, speed: AnimationSpeed) -> f32 {
-        animation_progress(start.elapsed(), speed.duration(220))
-    }
-
-    fn position(&self, checked: bool, speed: AnimationSpeed) -> f32 {
-        let target = if checked { 1. } else { 0. };
-        let Some((start, from)) = self.0 else {
-            return target;
-        };
-        from + (target - from) * rune::Easing::EASE_IN_OUT.eval(Self::progress(start, speed))
-    }
-
-    /// Call before changing the bound value. Reversals start at the current position.
     pub fn toggle(&mut self, checked: bool, speed: AnimationSpeed) {
-        self.0 = Some((Instant::now(), self.position(checked, speed)));
+        self.0.start(if checked { 1. } else { 0. }, speed);
     }
 
-    /// Request another frame while this returns true.
     pub fn poll(&mut self, speed: AnimationSpeed) -> bool {
-        let Some((start, _)) = self.0 else {
-            return false;
-        };
-        if Self::progress(start, speed) >= 1. {
-            self.0 = None;
-        }
-        true
+        self.0.poll(speed)
     }
 
     pub fn control(
@@ -42,7 +21,7 @@ impl SwitchMotion {
         checked: bool,
         speed: AnimationSpeed,
     ) -> rune_kit::headless::Switch {
-        let p = self.position(checked, speed);
+        let p = self.0.position(if checked { 1. } else { 0. }, speed);
         let thumb = el()
             .key("thumb")
             .absolute(3. + 18. * p, 3.)
