@@ -29,8 +29,6 @@ impl Gallery {
         self.encryption.toggle(self.encrypt, self.speed);
         self.encrypt = !self.encrypt;
 
-        self.password = cloudiful_ui::secure_edit("");
-        self.password.set_revealed(false);
         self.reviewed = false;
         let mode = if self.encrypt {
             "Encryption enabled"
@@ -104,40 +102,35 @@ fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
             s.toggle();
         })
         .build();
-    let mut encryption = col().w_full().gap(space::SM);
-    encryption = encryption.child(settings_row("Encrypt backup", switch).build(k));
-    if s.encrypt {
-        let visible = s.password.is_revealed();
-        let eye = password_toggle(
-            k,
-            "reveal",
-            visible,
-            if visible {
-                "Hide password"
-            } else {
-                "Show password"
-            },
-            Gallery::reveal,
-        );
-        encryption = encryption.child(
-            TextInput::new(&s.password)
-                .secure()
-                .revealed(visible)
-                .label("Backup password")
-                .placeholder("Backup password")
-                .width(None)
-                .trailing(eye)
-                .on_edit(|s: &mut Gallery| &mut s.password)
-                .build(k)
-                .key("password")
-                .w_full()
-                .on_focus_within_change(|s: &mut Gallery, focused, _| {
-                    if !focused {
-                        s.password.set_revealed(false);
-                    }
-                }),
-        );
-    }
+
+    let visible = s.password.is_revealed();
+    let eye = password_toggle(
+        k,
+        "reveal",
+        visible,
+        if visible {
+            "Hide password"
+        } else {
+            "Show password"
+        },
+        Gallery::reveal,
+    );
+    let password = TextInput::new(&s.password)
+        .secure()
+        .revealed(visible)
+        .label("Backup password")
+        .placeholder("Backup password")
+        .width(None)
+        .trailing(eye)
+        .on_edit(|s: &mut Gallery| &mut s.password)
+        .build(k)
+        .key("password")
+        .w_full()
+        .on_focus_within_change(|s: &mut Gallery, focused, _| {
+            if !focused {
+                s.password.set_revealed(false);
+            }
+        });
     let speed = segmented_control(
         "speed",
         "Animation speed",
@@ -151,7 +144,6 @@ fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
     .build(k);
 
     let toast_actions = row()
-        .w_full()
         .gap(space::SM)
         .flex_wrap()
         .child(
@@ -303,29 +295,29 @@ fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
             .build(k),
         );
 
-    let section = |title: &'static str| text(title).font(heading(k)).color(c.text_base);
+    let section = |title: &'static str, control: El| {
+        row()
+            .w_full()
+            .center_y()
+            .gap(space::SM)
+            .flex_wrap()
+            .child(text(title).font(heading(k)).color(c.text_base).grow(1.0))
+            .child(control)
+    };
     let static_controls = col()
         .w_full()
         .gap(space::SM)
-        .child(
-            row()
-                .w_full()
-                .center_y()
-                .gap(space::SM)
-                .flex_wrap()
-                .child(section("Static controls").grow(1.0))
-                .child(theme),
-        )
+        .child(section("Static controls", theme))
         .child(stepper(["Source", "Plan", "Review"], if s.reviewed { 2 } else { 1 }).build(k))
         .child(statuses);
     let animated_controls = col()
         .w_full()
         .gap(space::MD)
-        .child(section("Animated controls"))
-        .child(settings_row("Animation speed", speed).build(k))
+        .child(section("Animated controls", speed))
         .child(name)
-        .child(encryption)
-        .child(toast_actions)
+        .child(settings_row("Encrypt backup", switch).build(k))
+        .child(password)
+        .child(settings_row("Toast notifications", toast_actions).build(k))
         .child(destinations)
         .child(frequency)
         .child(actions);
