@@ -48,16 +48,15 @@ impl Recording {
             match self.step {
                 0 => {
                     s.toggle();
-                    s.reveal(tx);
+                    s.password.set_revealed(true);
                     s.draft = rune::TextEdit::new("Project backup");
                     s.destination = 1;
                     s.schedule = 1;
                     s.help = true;
                 }
                 1 => {
-                    tx.focus("review", true);
+                    s.password.set_revealed(false);
                     s.reviewed = true;
-                    s.dark = true;
                     s.notices.dismiss();
                 }
                 2 | 3 => s.toggle(),
@@ -69,7 +68,6 @@ impl Recording {
                 }
                 6 => {
                     s.notices.dismiss();
-                    tx.focus("dismiss", true);
                 }
                 7 => {
                     s.toggle();
@@ -78,10 +76,8 @@ impl Recording {
                     s.schedule = 0;
                 }
                 _ => {
-                    s.dark = false;
                     s.reset();
                     s.password = cloudiful_ui::secure_edit("demo-only");
-                    tx.blur();
                 }
             }
             self.step += 1;
@@ -119,7 +115,7 @@ fn encode(path: PathBuf, rx: mpsc::Receiver<(u64, FramePixels)>) -> io::Result<(
         .arg(format!("{}x{}", size.0, size.1))
         .arg("-framerate").arg((1000 / FRAME_MS).to_string())
         .args(["-i", "pipe:0", "-filter_complex"])
-        .arg("scale=620:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4")
+        .arg("scale=1240:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4")
         .args(["-loop", "0", "-f", "gif"])
         .arg(path).stdin(Stdio::piped()).spawn()?;
     let mut pipe = child.stdin.take().unwrap();

@@ -73,21 +73,31 @@ impl Gallery {
 fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
     cx.web_focus();
     s.speed.configure(cx);
-    let k = kit(s.dark);
+    let width = cx.window_width();
+    if s.recording.is_some() {
+        return row()
+            .w_full()
+            .h_full()
+            .child(pane(s, false, width / 2.).key("light").w_frac(0.5))
+            .child(pane(s, true, width / 2.).key("dark").w_frac(0.5));
+    }
+    pane(s, s.dark, width)
+}
+
+fn pane(s: &Gallery, dark: bool, width: f32) -> El {
+    let k = kit(dark);
     let c = &k.c;
     let page = col()
         .w_full()
         .h_full()
         .fill(c.page)
         .scroll(ScrollSpec::default())
-        .child(controls(s, &k));
+        .child(controls(s, &k, dark));
     let mut overlays = vec![];
     if !s.notices.is_empty() {
         overlays.push(
             s.notices
-                .region(&k, cx.window_width(), 64., s.speed, |s: &mut Gallery| {
-                    &mut s.notices
-                }),
+                .region(&k, width, 64., s.speed, |s: &mut Gallery| &mut s.notices),
         );
     }
     root(page, overlays).on_window_focus(|s: &mut Gallery, focused, _: &mut Tx| {
@@ -97,16 +107,11 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
     })
 }
 
-fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
+fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
     let c = &k.c;
-    let theme = segmented_control(
-        "theme",
-        "Appearance",
-        &["Light", "Dark"],
-        usize::from(s.dark),
-    )
-    .on_pick(|s: &mut Gallery, index, _| s.dark = index == 1)
-    .build(k);
+    let theme = segmented_control("theme", "Appearance", &["Light", "Dark"], usize::from(dark))
+        .on_pick(|s: &mut Gallery, index, _| s.dark = index == 1)
+        .build(k);
     let switch = s
         .encryption
         .control(k, "encryption", s.encrypt, s.speed)
@@ -338,7 +343,10 @@ fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
 
 // Run with `cargo run --example gallery -- --record-gif gallery.gif` and FFmpeg on PATH.
 fn main() -> Result<(), String> {
-    let mut spec = AppSpec::new("Cloudiful controls", (620.0, 840.0), Gallery::default, view);
+    let mut args = std::env::args_os().skip(1);
+    let record = args.next().as_deref() == Some(std::ffi::OsStr::new("--record-gif"));
+    let width = if record { 1240. } else { 620. };
+    let mut spec = AppSpec::new("Cloudiful controls", (width, 840.0), Gallery::default, view);
     spec.poll = Some(|s, _, tx| {
         let mut changed = false;
         if let Some(mut recording) = s.recording.take() {
@@ -353,8 +361,7 @@ fn main() -> Result<(), String> {
         changed
     });
     let app = App::new(spec);
-    let mut args = std::env::args_os().skip(1);
-    if args.next().as_deref() != Some(std::ffi::OsStr::new("--record-gif")) {
+    if !record {
         app.run();
         return Ok(());
     }
