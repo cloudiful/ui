@@ -60,17 +60,9 @@ impl Recording {
                     s.dark = true;
                     s.notices.dismiss();
                 }
-                2 => {
-                    s.speed = cloudiful_ui::AnimationSpeed::from_tenths(1);
-                    s.toggle();
-                }
-                3 => s.toggle(),
-                4 => {
-                    s.speed = cloudiful_ui::AnimationSpeed::from_tenths(30);
-                    s.notify();
-                }
+                2 | 3 => s.toggle(),
+                4 => s.notify(),
                 5 => {
-                    s.speed = Default::default();
                     for _ in 0..4 {
                         s.notify();
                     }
@@ -80,7 +72,6 @@ impl Recording {
                     tx.focus("dismiss", true);
                 }
                 7 => {
-                    s.speed = cloudiful_ui::AnimationSpeed::from_tenths(0);
                     s.toggle();
                     s.help = false;
                     s.destination = 0;
@@ -88,7 +79,6 @@ impl Recording {
                 }
                 _ => {
                     s.dark = false;
-                    s.speed = Default::default();
                     s.reset();
                     s.password = cloudiful_ui::secure_edit("demo-only");
                     tx.blur();
