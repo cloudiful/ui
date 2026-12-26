@@ -128,22 +128,22 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
             s.toggle();
         })
         .build();
-    let speed = segmented_control(
-        "speed",
-        "Animation speed",
-        &["Off", "0.1×", "1×", "3×"],
-        [0., 0.1, 1., 3.]
-            .iter()
-            .position(|v| *v == s.speed.factor())
-            .unwrap_or(2),
-    )
-    .on_pick(|s: &mut Gallery, i, _| s.speed = AnimationSpeed::from_tenths([0, 1, 10, 30][i]))
-    .build(&k);
-    let mut encryption = col()
-        .w_full()
-        .gap(space::SM)
-        .child(settings_row("Animation speed", speed).build(&k))
-        .child(settings_row(s.switch_label(), switch).build(&k));
+    let mut encryption = col().w_full().gap(space::SM);
+    if s.saved_plan.is_some() {
+        let speed = segmented_control(
+            "speed",
+            "Animation speed",
+            &["Off", "0.1×", "1×", "3×"],
+            [0., 0.1, 1., 3.]
+                .iter()
+                .position(|v| *v == s.speed.factor())
+                .unwrap_or(2),
+        )
+        .on_pick(|s: &mut Gallery, i, _| s.speed = AnimationSpeed::from_tenths([0, 1, 10, 30][i]))
+        .build(&k);
+        encryption = encryption.child(settings_row("Animation speed", speed).build(&k));
+    }
+    encryption = encryption.child(settings_row(s.switch_label(), switch).build(&k));
     if s.saved_plan.is_some() || s.encrypt {
         let visible = s.password.is_revealed();
         let eye = password_toggle(
