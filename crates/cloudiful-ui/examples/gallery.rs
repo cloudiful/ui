@@ -1,51 +1,198 @@
+#[path = "gallery/record.rs"]
+mod record;
+
+use cloudiful_ui::{AnimationSpeed, SwitchMotion, ToastOverflow, ToastStack, password_toggle};
 use cloudiful_ui::{
     BadgeTone, badge, field, heading, info_button, kit, primary, secondary, segmented_control,
     selection_card, settings_row, space, stepper,
 };
 use rune::{App, AppSpec, Cx, El, ScrollSpec, TextEdit, col, row, text};
-use rune_kit::State;
+use rune::{Tx, WakeKey};
+use rune_kit::{State, TextInput, root};
+use std::time::Duration;
 
 #[derive(Default)]
 struct Gallery {
+    recording: Option<record::Recording>,
+    count: usize,
     dark: bool,
     help: bool,
     draft: TextEdit,
     destination: usize,
     schedule: usize,
     reviewed: bool,
+    encrypt: bool,
+    encryption: SwitchMotion,
+    password: TextEdit,
+    speed: AnimationSpeed,
+    notices: ToastStack,
+}
+
+impl Gallery {
+    fn reset(&mut self) {
+        *self = Self {
+            recording: self.recording.take(),
+            dark: self.dark,
+            speed: self.speed,
+            ..Self::default()
+        };
+    }
+
+    fn toggle(&mut self) {
+        self.encryption.toggle(self.encrypt, self.speed);
+        self.encrypt = !self.encrypt;
+
+        self.reviewed = false;
+        let mode = if self.encrypt {
+            "Encryption enabled"
+        } else {
+            "Encryption disabled"
+        };
+        self.notices.push(
+            mode,
+            false,
+            Duration::from_secs(3),
+            ToastOverflow::FadeOldest,
+        );
+    }
+    fn reveal(&mut self, tx: &mut Tx) {
+        self.password.set_revealed(!self.password.is_revealed());
+        tx.focus_in("password", "input", false);
+    }
+    fn notify(&mut self) {
+        self.count += 1;
+        self.notices.push(
+            format!("Notification {}", self.count),
+            false,
+            Duration::from_secs(3),
+            ToastOverflow::FadeOldest,
+        );
+    }
 }
 
 fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
     cx.web_focus();
-    let k = kit(s.dark);
+    s.speed.configure(cx);
+    let width = cx.window_width();
+    if s.recording.is_some() {
+        return row()
+            .w_full()
+            .h_full()
+            .child(pane(s, false, width / 2.).key("light").w_frac(0.5))
+            .child(pane(s, true, width / 2.).key("dark").w_frac(0.5));
+    }
+    pane(s, s.dark, width)
+}
+
+fn pane(s: &Gallery, dark: bool, width: f32) -> El {
+    let k = kit(dark);
     let c = &k.c;
-    let theme = segmented_control(
-        "theme",
-        "Appearance",
-        &["Light", "Dark"],
-        usize::from(s.dark),
-    )
-    .on_pick(|s: &mut Gallery, index, _| s.dark = index == 1)
-    .build(&k);
-    let header = row()
+    let page = col()
         .w_full()
-        .center_y()
+        .h_full()
+        .fill(c.page)
+        .scroll(ScrollSpec::default())
+        .child(controls(s, &k, dark));
+    let mut overlays = vec![];
+    if !s.notices.is_empty() {
+        overlays.push(
+            s.notices
+                .region(&k, width, 64., s.speed, |s: &mut Gallery| &mut s.notices),
+        );
+    }
+    root(page, overlays).on_window_focus(|s: &mut Gallery, focused, _: &mut Tx| {
+        if !focused {
+            s.password.set_revealed(false);
+        }
+    })
+}
+
+fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
+    let c = &k.c;
+    let theme = segmented_control("theme", "Appearance", &["Light", "Dark"], usize::from(dark))
+        .on_pick(|s: &mut Gallery, index, _| s.dark = index == 1)
+        .build(k);
+    let switch = s
+        .encryption
+        .control(k, "encryption", s.encrypt, s.speed)
+        .label("Encrypt backup")
+        .on_toggle(|s: &mut Gallery| {
+            s.toggle();
+        })
+        .build();
+
+    let visible = s.password.is_revealed();
+    let eye = password_toggle(
+        k,
+        "reveal",
+        visible,
+        if visible {
+            "Hide password"
+        } else {
+            "Show password"
+        },
+        Gallery::reveal,
+    );
+    let password = TextInput::new(&s.password)
+        .secure()
+        .revealed(visible)
+        .label("Backup password")
+        .placeholder("Backup password")
+        .width(None)
+        .trailing(eye)
+        .on_edit(|s: &mut Gallery| &mut s.password)
+        .build(k)
+        .key("password")
+        .w_full()
+        .on_focus_within_change(|s: &mut Gallery, focused, _| {
+            if !focused {
+                s.password.set_revealed(false);
+            }
+        });
+    let speed = segmented_control(
+        "speed",
+        "Animation speed",
+        &["Off", "0.1×", "1×", "3×"],
+        [0., 0.1, 1., 3.]
+            .iter()
+            .position(|v| *v == s.speed.factor())
+            .unwrap_or(2),
+    )
+    .on_pick(|s: &mut Gallery, i, _| s.speed = AnimationSpeed::from_tenths([0, 1, 10, 30][i]))
+    .build(k);
+
+    let toast_actions = row()
         .gap(space::SM)
         .flex_wrap()
         .child(
-            text("Backup plan")
-                .font(heading(&k))
-                .color(c.text_base)
-                .grow(1.0),
+            primary("Add toast")
+                .key("add")
+                .on_press(|s: &mut Gallery| s.notify())
+                .build(k),
         )
-        .child(theme);
+        .child(
+            secondary("Add four")
+                .key("burst")
+                .on_press(|s: &mut Gallery| {
+                    for _ in 0..4 {
+                        s.notify();
+                    }
+                })
+                .build(k),
+        )
+        .child(
+            secondary("Dismiss all")
+                .key("dismiss")
+                .on_press(|s: &mut Gallery| s.notices.dismiss())
+                .build(k),
+        );
     let name = field(&s.draft)
         .key("name")
         .label("Plan name")
         .placeholder("Weekly archive")
         .on_edit(|s: &mut Gallery| &mut s.draft)
         .on_change(|s: &mut Gallery, _| s.reviewed = false)
-        .build(&k);
+        .build(k);
     let help = info_button(
         "help",
         if s.help {
@@ -56,7 +203,7 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
         s.help,
     )
     .on_press(|s: &mut Gallery| s.help = !s.help)
-    .build(&k);
+    .build(k);
     let mut destinations = col().w_full().gap(space::SM).child(
         row()
             .center_y()
@@ -94,7 +241,7 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
                     s.destination = i;
                     s.reviewed = false;
                 })
-                .build(&k),
+                .build(k),
         );
     }
     let schedule = segmented_control(
@@ -108,10 +255,10 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
         s.schedule = index;
         s.reviewed = false;
     })
-    .build(&k);
+    .build(k);
     let frequency = settings_row("Automatic backup frequency", schedule)
         .secondary("Missed backups run the next time the selected storage is available.")
-        .build(&k);
+        .build(k);
     let mut statuses = row().w_full().gap(space::SM).flex_wrap();
     for (label, tone) in [
         ("Idle", BadgeTone::Neutral),
@@ -120,7 +267,7 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
         ("Delayed", BadgeTone::Warning),
         ("Failed", BadgeTone::Error),
     ] {
-        statuses = statuses.child(badge(label, tone).build(&k));
+        statuses = statuses.child(badge(label, tone).build(k));
     }
     let mut actions = row()
         .w_full()
@@ -146,13 +293,8 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
         .child(
             secondary("Reset")
                 .key("reset")
-                .on_press(|s: &mut Gallery| {
-                    *s = Gallery {
-                        dark: s.dark,
-                        ..Gallery::default()
-                    }
-                })
-                .build(&k),
+                .on_press(Gallery::reset)
+                .build(k),
         )
         .child(
             primary(if s.reviewed {
@@ -162,43 +304,79 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
             })
             .key("review")
             .on_press(|s: &mut Gallery| s.reviewed = !s.reviewed)
-            .build(&k),
+            .build(k),
         );
-    let content = col()
+
+    let section = |title: &'static str, control: El| {
+        row()
+            .w_full()
+            .center_y()
+            .gap(space::SM)
+            .flex_wrap()
+            .child(text(title).font(heading(k)).color(c.text_base).grow(1.0))
+            .child(control)
+    };
+    let static_controls = col()
         .w_full()
-        .padding(space::XL)
-        .gap(space::LG)
-        .child(header)
-        .child(stepper(["Source", "Plan", "Review"], if s.reviewed { 2 } else { 1 }).build(&k))
+        .gap(space::SM)
+        .child(section("Static controls", theme))
+        .child(stepper(["Source", "Plan", "Review"], if s.reviewed { 2 } else { 1 }).build(k))
+        .child(statuses);
+    let animated_controls = col()
+        .w_full()
+        .gap(space::MD)
+        .child(section("Animated controls", speed))
         .child(name)
+        .child(settings_row("Encrypt backup", switch).build(k))
+        .child(password)
+        .child(settings_row("Toast notifications", toast_actions).build(k))
         .child(destinations)
         .child(frequency)
-        .child(
-            col()
-                .w_full()
-                .gap(space::SM)
-                .child(
-                    text("Backup statuses")
-                        .font(k.ty.ui_medium)
-                        .color(c.text_base),
-                )
-                .child(statuses),
-        )
         .child(actions);
     col()
         .w_full()
-        .h_full()
-        .fill(c.page)
-        .scroll(ScrollSpec::default())
-        .child(content)
+        .padding(space::XL)
+        .gap(space::XL)
+        .child(static_controls)
+        .child(animated_controls)
 }
 
-fn main() {
-    App::new(AppSpec::new(
-        "Cloudiful controls",
-        (620.0, 660.0),
-        Gallery::default,
-        view,
-    ))
-    .run();
+// Run with `cargo run --example gallery -- --record-gif gallery.gif` and FFmpeg on PATH.
+fn main() -> Result<(), String> {
+    let mut args = std::env::args_os().skip(1);
+    let record = args.next().as_deref() == Some(std::ffi::OsStr::new("--record-gif"));
+    let width = if record { 1240. } else { 620. };
+    let mut spec = AppSpec::new("Cloudiful controls", (width, 840.0), Gallery::default, view);
+    spec.poll = Some(|s, _, tx| {
+        let mut changed = false;
+        if let Some(mut recording) = s.recording.take() {
+            changed = recording.poll(s, tx);
+            s.recording = Some(recording);
+        }
+        changed |= s.notices.poll(tx, WakeKey::new(1), s.speed, true);
+        if s.encryption.poll(s.speed) {
+            tx.wake_after_key(WakeKey::new(2), Duration::from_millis(16));
+            return true;
+        }
+        changed
+    });
+    let app = App::new(spec);
+    if !record {
+        app.run();
+        return Ok(());
+    }
+    let path = std::path::PathBuf::from(args.next().unwrap_or_else(|| "gallery.gif".into()));
+    if path.exists() || args.next().is_some() {
+        return Err("Usage: gallery --record-gif [new-output.gif] (requires ffmpeg)".into());
+    }
+    let (recording, writer) = record::Recording::new(path);
+    let state = Gallery {
+        recording: Some(recording),
+        password: cloudiful_ui::secure_edit("demo-only"),
+        ..Default::default()
+    };
+    let result = app.args([]).with_state(state).try_run();
+    let encoded = writer.join().map_err(|_| "GIF writer panicked")?;
+    result?;
+    encoded.map_err(|e| format!("Gallery recording failed: {e}"))
 }
