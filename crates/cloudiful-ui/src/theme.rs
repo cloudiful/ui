@@ -4,6 +4,18 @@ use rune_kit::{Elevation, Kit, Palette, Radius, StateColors, Type};
 pub const FONT_SANS: &str = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 pub const FONT_SIZE: f32 = 13.0;
 
+pub mod space {
+    pub const XS: f32 = 4.0;
+    pub const SM: f32 = 8.0;
+    pub const MD: f32 = 12.0;
+    pub const LG: f32 = 16.0;
+    pub const XL: f32 = 24.0;
+}
+
+pub fn heading(k: &Kit) -> TextStyle {
+    TextStyle::new(k.text_size(20.0), 600.0).lh(k.text_size(28.0))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tokens {
     pub dark: bool,
