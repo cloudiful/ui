@@ -1,10 +1,22 @@
-use rune::{El, IntoPressHandler};
-use rune_kit::{Button, ButtonSkin, ButtonVariant, ControlSize, Kit, State};
+use rune::{El, Icon, IntoPressHandler};
+use rune_kit::{
+    Button, ButtonSkin, ButtonVariant, ControlSize, IconButton, IconButtonVariant, Kit, State,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ButtonKind {
     Primary,
     Secondary,
+    Ghost,
+    GhostMuted,
+    Danger,
+    Warning,
+}
+
+pub fn icon_button(icon: &'static Icon, label: impl Into<String>) -> IconButton {
+    IconButton::new(icon)
+        .label(label.into())
+        .variant(IconButtonVariant::GhostMuted)
 }
 
 pub struct ButtonBuilder {
@@ -15,7 +27,10 @@ pub struct ButtonBuilder {
 impl ButtonBuilder {
     fn with_variant(text: impl Into<String>, variant: ButtonVariant) -> Self {
         Self {
-            inner: Button::new(text).variant(variant).press_on_return(true),
+            inner: Button::new(text)
+                .variant(variant)
+                .skin_with(|skin| skin.sheen(None))
+                .press_on_return(true),
             key: None,
         }
     }
@@ -66,7 +81,7 @@ impl ButtonBuilder {
     }
 
     pub fn build(self, k: &Kit) -> El {
-        let el = self.inner.build(k);
+        let el = self.inner.build(k).motion(k.motion.control);
         match self.key {
             Some(key) => el.key(key),
             None => el,
@@ -75,10 +90,15 @@ impl ButtonBuilder {
 }
 
 pub fn button(kind: ButtonKind, text: impl Into<String>) -> ButtonBuilder {
-    match kind {
-        ButtonKind::Primary => ButtonBuilder::with_variant(text, ButtonVariant::Submit),
-        ButtonKind::Secondary => ButtonBuilder::with_variant(text, ButtonVariant::Outline),
-    }
+    let variant = match kind {
+        ButtonKind::Primary => ButtonVariant::Submit,
+        ButtonKind::Secondary => ButtonVariant::Outline,
+        ButtonKind::Ghost => ButtonVariant::Ghost,
+        ButtonKind::GhostMuted => ButtonVariant::GhostMuted,
+        ButtonKind::Danger => ButtonVariant::Danger,
+        ButtonKind::Warning => ButtonVariant::Warning,
+    };
+    ButtonBuilder::with_variant(text, variant)
 }
 
 pub fn primary(text: impl Into<String>) -> ButtonBuilder {

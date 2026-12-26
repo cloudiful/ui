@@ -34,6 +34,6 @@ impl InfoButton {
     }
 
     pub fn build(self, k: &Kit) -> El {
-        self.inner.build(k).key(self.key)
+        self.inner.build(k).key(self.key).motion(k.motion.control)
     }
 }

@@ -6,9 +6,14 @@ use cloudiful_ui::{
     BadgeTone, badge, field, heading, info_button, kit, primary, secondary, segmented_control,
     selection_card, settings_row, space, stepper,
 };
+use cloudiful_ui::{ButtonKind, button, icon_button, secure_field};
+use cloudiful_ui::{
+    avatar, card, checkbox, empty_state, list_item, progress_bar, search_field, select, slider,
+    text_area,
+};
 use rune::{App, AppSpec, Cx, El, ScrollSpec, TextEdit, col, row, text};
 use rune::{Tx, WakeKey};
-use rune_kit::{State, TextInput, root};
+use rune_kit::{SelectOption, SelectState, State, root};
 use std::time::Duration;
 
 #[derive(Default)]
@@ -18,6 +23,15 @@ struct Gallery {
     dark: bool,
     help: bool,
     draft: TextEdit,
+    filter: TextEdit,
+    folder: usize,
+    notes: TextEdit,
+    include: bool,
+    compression: f32,
+    progress: cloudiful_ui::ProgressMotion,
+    archive_format: SelectState,
+    zip: bool,
+    replace: bool,
     destination: usize,
     schedule: usize,
     reviewed: bool,
@@ -75,6 +89,8 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
     s.speed.configure(cx);
     let width = cx.window_width();
     if s.recording.is_some() {
+        // Keep exported motion independent of accessibility settings on the recording host.
+        cx.reduced_motion(s.speed.disabled());
         return row()
             .w_full()
             .h_full()
@@ -87,27 +103,31 @@ fn view(s: &Gallery, cx: &mut Cx<Gallery>) -> El {
 fn pane(s: &Gallery, dark: bool, width: f32) -> El {
     let k = kit(dark);
     let c = &k.c;
+    let mut overlays = vec![];
     let page = col()
         .w_full()
         .h_full()
         .fill(c.page)
         .scroll(ScrollSpec::default())
-        .child(controls(s, &k, dark));
-    let mut overlays = vec![];
+        .child(controls(s, &k, dark, &mut overlays));
     if !s.notices.is_empty() {
         overlays.push(
             s.notices
                 .region(&k, width, 64., s.speed, |s: &mut Gallery| &mut s.notices),
         );
     }
-    root(page, overlays).on_window_focus(|s: &mut Gallery, focused, _: &mut Tx| {
+    root(
+        cloudiful_ui::scroll_bar(&k, page.key("gallery-page")),
+        overlays,
+    )
+    .on_window_focus(|s: &mut Gallery, focused, _: &mut Tx| {
         if !focused {
             s.password.set_revealed(false);
         }
     })
 }
 
-fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
+fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool, overlays: &mut Vec<El>) -> El {
     let c = &k.c;
     let theme = segmented_control("theme", "Appearance", &["Light", "Dark"], usize::from(dark))
         .on_pick(|s: &mut Gallery, index, _| s.dark = index == 1)
@@ -133,10 +153,9 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
         },
         Gallery::reveal,
     );
-    let password = TextInput::new(&s.password)
-        .secure()
+    let password = secure_field(&s.password)
         .revealed(visible)
-        .label("Backup password")
+        .input_label("Backup password")
         .placeholder("Backup password")
         .width(None)
         .trailing(eye)
@@ -171,7 +190,7 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
                 .build(k),
         )
         .child(
-            secondary("Add four")
+            button(ButtonKind::Ghost, "Add four")
                 .key("burst")
                 .on_press(|s: &mut Gallery| {
                     for _ in 0..4 {
@@ -181,7 +200,8 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
                 .build(k),
         )
         .child(
-            secondary("Dismiss all")
+            button(ButtonKind::Danger, "Dismiss all")
+                .disabled(s.notices.items().is_empty())
                 .key("dismiss")
                 .on_press(|s: &mut Gallery| s.notices.dismiss())
                 .build(k),
@@ -190,6 +210,18 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
         .key("name")
         .label("Plan name")
         .placeholder("Weekly archive")
+        .leading_icon(&rune_kit::glyphs::CURSOR_TEXT)
+        .trailing(
+            icon_button(k.glyph.close, "Clear plan name")
+                .disabled(s.draft.text.is_empty())
+                .on_press(|s: &mut Gallery, tx: &mut Tx| {
+                    s.draft = TextEdit::default();
+                    s.reviewed = false;
+                    tx.focus_in("name", "input", false);
+                })
+                .build(k)
+                .key("clear-name"),
+        )
         .on_edit(|s: &mut Gallery| &mut s.draft)
         .on_change(|s: &mut Gallery, _| s.reviewed = false)
         .build(k);
@@ -225,6 +257,15 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
                 }),
         );
     }
+    let mut group = cloudiful_ui::radio_group(
+        "storage",
+        "Storage",
+        s.destination,
+        |s: &mut Gallery, i, _| {
+            s.destination = i;
+            s.reviewed = false;
+        },
+    );
     for (i, (title, description)) in [
         ("This device", "64 GB available"),
         ("External drive", "128 GB available"),
@@ -233,17 +274,14 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
     .into_iter()
     .enumerate()
     {
-        destinations = destinations.child(
+        group = group.item(
             selection_card(format!("storage-{i}"), title, s.destination == i)
                 .secondary(description)
                 .disabled(i == 2)
-                .on_select(move |s: &mut Gallery, _| {
-                    s.destination = i;
-                    s.reviewed = false;
-                })
-                .build(k),
+                .into_item(k),
         );
     }
+    destinations = destinations.child(group.build());
     let schedule = segmented_control(
         "schedule",
         "Frequency",
@@ -291,17 +329,17 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
     }
     let actions = actions
         .child(
-            secondary("Reset")
+            button(ButtonKind::GhostMuted, "Reset")
                 .key("reset")
                 .on_press(Gallery::reset)
                 .build(k),
         )
         .child(
-            primary(if s.reviewed {
-                "Edit plan"
+            if s.reviewed {
+                secondary("Edit plan")
             } else {
-                "Review plan"
-            })
+                primary("Review plan")
+            }
             .key("review")
             .on_press(|s: &mut Gallery| s.reviewed = !s.reviewed)
             .build(k),
@@ -332,6 +370,20 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
         .child(settings_row("Toast notifications", toast_actions).build(k))
         .child(destinations)
         .child(frequency)
+        .child(
+            row()
+                .items_center()
+                .gap(space::MD)
+                .child(cloudiful_ui::loading(k, "Preparing archive"))
+                .child(cloudiful_ui::skeleton(k, 2).w(98.))
+                .child(
+                    progress_bar(k, None)
+                        .label("Preparing archive")
+                        .grow(1.)
+                        .shrink(),
+                ),
+        )
+        .child(archive_options(s, k, overlays))
         .child(actions);
     col()
         .w_full()
@@ -341,12 +393,140 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool) -> El {
         .child(animated_controls)
 }
 
+fn archive_options(s: &Gallery, k: &rune_kit::Kit, overlays: &mut Vec<El>) -> El {
+    let filter = search_field(k, &s.filter, "Filter folders")
+        .key("filter")
+        .on_edit(|s: &mut Gallery| &mut s.filter)
+        .build(k);
+    let mut folders = col()
+        .key(if k.dark {
+            "folders-dark"
+        } else {
+            "folders-light"
+        })
+        .h(100.)
+        .w_full()
+        .gap(space::XS)
+        .scroll(ScrollSpec::default());
+    let query = s.filter.text.trim().to_lowercase();
+    let mut found = false;
+    for (i, name) in ["Documents", "Photos", "Music", "Projects", "Videos"]
+        .iter()
+        .copied()
+        .enumerate()
+    {
+        if !name.to_lowercase().contains(&query) {
+            continue;
+        }
+        found = true;
+        folders = folders.child(
+            list_item(k, name, name, s.folder == i)
+                .on_press(move |s: &mut Gallery| s.folder = i)
+                .child(avatar(k, name))
+                .child(text(name).font(k.ty.ui_medium).color(k.c.text_base)),
+        );
+    }
+    if !found {
+        folders = folders.child(empty_state(k, "No matching folders", "empty"));
+    }
+    let folder = cloudiful_ui::scroll_bar(k, folders);
+    let format = select(
+        if k.dark {
+            "format-dark"
+        } else {
+            "format-light"
+        },
+        "Archive format",
+        [
+            SelectOption::new("tar", "TAR"),
+            SelectOption::new("zip", "ZIP"),
+        ],
+    )
+    .current(Some(if s.zip { "zip" } else { "tar" }))
+    .width(100.)
+    .open_state(&s.archive_format, |s: &mut Gallery| &mut s.archive_format)
+    .on_choose(|s: &mut Gallery, id: &str, _: &mut Tx| s.zip = id == "zip")
+    .build(k, overlays);
+    let include = checkbox(s.include, "Include hidden files")
+        .on_toggle(|s: &mut Gallery| s.include = !s.include)
+        .build(k);
+    let compression = slider("compression", "Compression", s.compression, 0.0..=100.0, 1.)
+        .width(140.)
+        .hide_label()
+        .on_change(|s: &mut Gallery, value, _| s.compression = value)
+        .build(k);
+    let conflicts = cloudiful_ui::radio_group(
+        "conflicts",
+        "File conflicts",
+        usize::from(s.replace),
+        |s: &mut Gallery, i, _| s.replace = i == 1,
+    )
+    .items_container(row().items_center().gap(space::SM))
+    .item(cloudiful_ui::radio("skip", "Skip", !s.replace).into_item(k))
+    .item(cloudiful_ui::radio("replace", "Replace", s.replace).into_item(k))
+    .build();
+    let notes = text_area(&s.notes, "Archive notes")
+        .placeholder("Archive notes")
+        .on_edit(|s: &mut Gallery| &mut s.notes)
+        .build(k);
+    card(
+        k,
+        "archive-options",
+        vec![
+            row()
+                .w_full()
+                .gap(space::MD)
+                .child(
+                    col()
+                        .grow(1.)
+                        .min_w(0.)
+                        .gap(space::XS)
+                        .child(filter)
+                        .child(folder),
+                )
+                .child(
+                    col()
+                        .grow(1.)
+                        .min_w(0.)
+                        .gap(space::SM)
+                        .child(settings_row("Format", format).build(k))
+                        .child(include)
+                        .child(conflicts),
+                ),
+            settings_row(
+                format!("Compression · {:.0}%", s.compression),
+                row()
+                    .items_center()
+                    .gap(space::MD)
+                    .child(
+                        s.progress
+                            .ring(k, s.compression / 100., s.speed)
+                            .label("Compression"),
+                    )
+                    .child(compression),
+            )
+            .build(k),
+            s.progress
+                .bar(k, Some(s.compression / 100.), s.speed, k.c.border_active)
+                .label("Compression level")
+                .motion(k.motion.control),
+            notes,
+        ],
+    )
+}
+
 // Run with `cargo run --example gallery -- --record-gif gallery.gif` and FFmpeg on PATH.
 fn main() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
     let record = args.next().as_deref() == Some(std::ffi::OsStr::new("--record-gif"));
     let width = if record { 1240. } else { 620. };
-    let mut spec = AppSpec::new("Cloudiful controls", (width, 840.0), Gallery::default, view);
+    let height = if record { 1120. } else { 840. };
+    let mut spec = AppSpec::new(
+        "Cloudiful controls",
+        (width, height),
+        Gallery::default,
+        view,
+    );
     spec.poll = Some(|s, _, tx| {
         let mut changed = false;
         if let Some(mut recording) = s.recording.take() {
@@ -354,7 +534,7 @@ fn main() -> Result<(), String> {
             s.recording = Some(recording);
         }
         changed |= s.notices.poll(tx, WakeKey::new(1), s.speed, true);
-        if s.encryption.poll(s.speed) {
+        if s.encryption.poll(s.speed) | s.progress.poll(Some(s.compression / 100.), s.speed) {
             tx.wake_after_key(WakeKey::new(2), Duration::from_millis(16));
             return true;
         }
