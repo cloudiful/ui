@@ -1,3 +1,6 @@
+#[path = "gallery/record.rs"]
+mod record;
+
 use cloudiful_ui::{AnimationSpeed, SwitchMotion, ToastOverflow, ToastStack, password_toggle};
 use cloudiful_ui::{
     BadgeTone, badge, field, heading, info_button, kit, primary, secondary, segmented_control,
@@ -10,6 +13,7 @@ use std::time::Duration;
 
 #[derive(Default)]
 struct Gallery {
+    recording: Option<record::Recording>,
     count: usize,
     dark: bool,
     help: bool,
@@ -25,6 +29,15 @@ struct Gallery {
 }
 
 impl Gallery {
+    fn reset(&mut self) {
+        *self = Self {
+            recording: self.recording.take(),
+            dark: self.dark,
+            speed: self.speed,
+            ..Self::default()
+        };
+    }
+
     fn toggle(&mut self) {
         self.encryption.toggle(self.encrypt, self.speed);
         self.encrypt = !self.encrypt;
@@ -275,13 +288,7 @@ fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
         .child(
             secondary("Reset")
                 .key("reset")
-                .on_press(|s: &mut Gallery| {
-                    *s = Gallery {
-                        dark: s.dark,
-                        speed: s.speed,
-                        ..Gallery::default()
-                    }
-                })
+                .on_press(Gallery::reset)
                 .build(k),
         )
         .child(
@@ -329,15 +336,40 @@ fn controls(s: &Gallery, k: &rune_kit::Kit) -> El {
         .child(animated_controls)
 }
 
-fn main() {
+// Run with `cargo run --example gallery -- --record-gif gallery.gif` and FFmpeg on PATH.
+fn main() -> Result<(), String> {
     let mut spec = AppSpec::new("Cloudiful controls", (620.0, 840.0), Gallery::default, view);
     spec.poll = Some(|s, _, tx| {
-        let changed = s.notices.poll(tx, WakeKey::new(1), s.speed, true);
+        let mut changed = false;
+        if let Some(mut recording) = s.recording.take() {
+            changed = recording.poll(s, tx);
+            s.recording = Some(recording);
+        }
+        changed |= s.notices.poll(tx, WakeKey::new(1), s.speed, true);
         if s.encryption.poll(s.speed) {
             tx.wake_after_key(WakeKey::new(2), Duration::from_millis(16));
             return true;
         }
         changed
     });
-    App::new(spec).run();
+    let app = App::new(spec);
+    let mut args = std::env::args_os().skip(1);
+    if args.next().as_deref() != Some(std::ffi::OsStr::new("--record-gif")) {
+        app.run();
+        return Ok(());
+    }
+    let path = std::path::PathBuf::from(args.next().unwrap_or_else(|| "gallery.gif".into()));
+    if path.exists() || args.next().is_some() {
+        return Err("Usage: gallery --record-gif [new-output.gif] (requires ffmpeg)".into());
+    }
+    let (recording, writer) = record::Recording::new(path);
+    let state = Gallery {
+        recording: Some(recording),
+        password: cloudiful_ui::secure_edit("demo-only"),
+        ..Default::default()
+    };
+    let result = app.args([]).with_state(state).try_run();
+    let encoded = writer.join().map_err(|_| "GIF writer panicked")?;
+    result?;
+    encoded.map_err(|e| format!("Gallery recording failed: {e}"))
 }
