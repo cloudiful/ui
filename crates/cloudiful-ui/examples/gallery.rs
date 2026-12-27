@@ -3,8 +3,8 @@ mod record;
 
 use cloudiful_ui::{AnimationSpeed, SwitchMotion, ToastOverflow, ToastStack, password_toggle};
 use cloudiful_ui::{
-    BadgeTone, badge, field, heading, info_button, kit, primary, secondary, segmented_control,
-    selection_card, settings_row, space, stepper,
+    BadgeTone, badge, field, heading, info_button, kit, primary, secondary, segmented_bar,
+    segmented_control, selection_card, settings_row, space, stepper,
 };
 use cloudiful_ui::{ButtonKind, button, icon_button, secure_field};
 use cloudiful_ui::{
@@ -281,7 +281,9 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool, overlays: &mut Vec<El>) 
                 .into_item(k),
         );
     }
-    destinations = destinations.child(group.build());
+    destinations = destinations
+        .child(group.build())
+        .child(storage_breakdown(s, k));
     let schedule = segmented_control(
         "schedule",
         "Frequency",
@@ -391,6 +393,39 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool, overlays: &mut Vec<El>) 
         .gap(space::XL)
         .child(static_controls)
         .child(animated_controls)
+}
+
+fn storage_breakdown(s: &Gallery, k: &rune_kit::Kit) -> El {
+    let (backups, other, free) = if s.destination == 0 {
+        (112, 80, 64)
+    } else {
+        (64, 320, 128)
+    };
+    let mut bar = segmented_bar("storage-usage");
+    let mut legend = row().w_full().flex_wrap().gap(space::MD);
+    for (label, value, color) in [
+        ("Backups", backups, k.c.text_accent),
+        ("Other files", other, k.c.warning.fg),
+        ("Free", free, k.c.success.fg),
+    ] {
+        bar = bar.segment(value.into(), color);
+        legend = legend.child(
+            row()
+                .center_y()
+                .gap(space::XS)
+                .child(rune::el().size(8., 8.).radius(4.).fill(color))
+                .child(
+                    text(format!("{label} {value} GB"))
+                        .font(k.ty.text_xsmall)
+                        .color(k.c.text_muted),
+                ),
+        );
+    }
+    col()
+        .w_full()
+        .gap(space::SM)
+        .child(bar.build(k).a11y_hidden())
+        .child(legend)
 }
 
 fn archive_options(s: &Gallery, k: &rune_kit::Kit, overlays: &mut Vec<El>) -> El {

@@ -83,16 +83,20 @@ pub(crate) fn progress_bar_color(
         .radius(space::XS)
         .fill(color)
         .motion(rune::Spring::NONE);
-    row()
+    progress_track(k)
+        .clip_soft(0.)
         .role("progressbar")
+        .range_value(value.into(), 0., 1.)
+        .a11y_value(format!("{:.0}%", value * 100.))
+        .child(fill)
+}
+
+pub(crate) fn progress_track(k: &Kit) -> El {
+    row()
         .w_full()
         .h(space::XS)
         .radius(space::XS)
-        .range_value(value.into(), 0., 1.)
-        .a11y_value(format!("{:.0}%", value * 100.))
         .fill(k.c.border_base)
-        .clip_soft(0.)
-        .child(fill)
 }
 
 pub fn skeleton(k: &Kit, lines: usize) -> El {
