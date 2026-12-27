@@ -12,12 +12,48 @@ pub enum ToastOverflow {
     FadeOldest,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToastTone {
+    Info,
+    Warning,
+    Error,
+}
+
+impl From<bool> for ToastTone {
+    fn from(error: bool) -> Self {
+        if error { Self::Error } else { Self::Info }
+    }
+}
+
+pub struct ToastCard {
+    inner: Toast,
+    tone: ToastTone,
+}
+
+impl ToastCard {
+    pub fn on_close<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> Self {
+        self.inner = self.inner.on_close(f);
+        self
+    }
+
+    pub fn build(self, k: &Kit) -> El {
+        let colors = match self.tone {
+            ToastTone::Info => k.c.info,
+            ToastTone::Warning => k.c.warning,
+            ToastTone::Error => k.c.danger,
+        };
+        let mut local = k.clone();
+        local.c.text_base = colors.fg;
+        self.inner.build(&local).border(1., colors.fg)
+    }
+}
+
 #[derive(Clone)]
 pub struct ToastItem {
     height: f32,
     pub seq: u64,
     pub text: String,
-    pub error: bool,
+    pub tone: ToastTone,
     born: Instant,
     pub due: Instant,
 }
@@ -68,11 +104,19 @@ impl ToastItem {
             .layer_opacity(opacity)
     }
 
-    pub fn card(&self, key: impl Into<String>, width: f32) -> Toast {
-        Toast::new(key.into(), self.text.clone())
-            .wrap_title(true)
-            .role(if self.error { "alert" } else { "status" })
-            .width(width)
+    pub fn card(&self, key: impl Into<String>, width: f32) -> ToastCard {
+        let role = if self.tone == ToastTone::Error {
+            "alert"
+        } else {
+            "status"
+        };
+        ToastCard {
+            inner: Toast::new(key.into(), self.text.clone())
+                .wrap_title(true)
+                .role(role)
+                .width(width),
+            tone: self.tone,
+        }
     }
 }
 
@@ -151,7 +195,7 @@ impl ToastStack {
     pub fn push(
         &mut self,
         text: impl Into<String>,
-        error: bool,
+        tone: impl Into<ToastTone>,
         duration: Duration,
         overflow: ToastOverflow,
     ) {
@@ -165,7 +209,7 @@ impl ToastStack {
             height: 0.,
             seq: self.seq,
             text,
-            error,
+            tone: tone.into(),
             born,
             due: born + duration,
         };
