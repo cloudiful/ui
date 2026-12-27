@@ -7,6 +7,7 @@ pub mod field;
 pub mod info_button;
 pub mod motion;
 pub mod password;
+pub mod segmented_bar;
 pub mod segmented_control;
 pub mod selection_card;
 pub mod settings_row;
@@ -30,6 +31,7 @@ pub use field::{
 pub use info_button::{InfoButton, info_button};
 pub use motion::{AnimationSpeed, ProgressMotion};
 pub use password::password_toggle;
+pub use segmented_bar::segmented_bar;
 pub use segmented_control::segmented_control;
 pub use selection_card::{SelectionCard, radio, radio_group, selection_card};
 pub use settings_row::{SettingsRow, settings_row};
