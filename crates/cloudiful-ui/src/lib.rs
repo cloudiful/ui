@@ -39,4 +39,4 @@ pub use theme::{
     FONT_SANS, FONT_SIZE, Tokens, dark_palette, heading, kit, light_palette, palette, space,
     text_style, tokens,
 };
-pub use toast::{ToastItem, ToastOverflow, ToastStack, pop_notice};
+pub use toast::{ToastCard, ToastItem, ToastOverflow, ToastStack, ToastTone, pop_notice};
