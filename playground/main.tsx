@@ -1,7 +1,14 @@
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Bell, ListChecks, Settings } from 'lucide-react';
-import { AppShell, Header, HeaderNav } from '@cloudiful/ui';
+import {
+  AppShell,
+  Header,
+  HeaderNav,
+  HeaderPath,
+  type HeaderPathItem,
+  type HeaderPathProps,
+} from '@cloudiful/ui';
 import { Button, Input, Select, Switch } from '@cloudiful/ui/controls';
 import { Alert } from '@cloudiful/ui/feedback';
 import { SettingsCard, SettingsFieldRow, SettingsLayout } from '@cloudiful/ui/form';
@@ -68,23 +75,107 @@ function Messages() {
 function Preview() {
   const page = items.find(item => item.href === location.pathname) ?? items[0];
   const [open, setOpen] = useState(false);
+  const [detail, setDetail] = useState(false);
   const help = useRef<HTMLElement | null>(null);
-  return <AppShell items={items} pathname={page.href} brand="费用中心" locale="zh-CN"
-    labels={{ open: '打开导航', close: '关闭导航', nav: '主导航', collapse: '收起', expand: '展开', skip: '跳到正文' }}
-    header={<Header
-      title={<span role="heading" aria-level={1}>{page.label}</span>}
-      actions={<HeaderNav label="帮助" items={[{ key: 'help', label: '审批规则', onSelect: () => {
+  const headerDemo = new URLSearchParams(location.search).get('header');
+  const detailTitle =
+    '测试环境云资源续费（含华东区域数据库备份、跨区容灾演练及下一季度性能压测临时扩容费用，按研发与测试团队实际用量分摊）';
+  const home: HeaderPathItem =
+    headerDemo === 'unsafe'
+      ? { key: 'home', label: '费用中心', href: 'javascript:alert(1)' }
+      : { key: 'home', label: '费用中心', href: '/' };
+  const pathItems: HeaderPathItem[] =
+    page.key === 'requests'
+      ? detail
+        ? [
+            home,
+            {
+              key: 'requests',
+              label: '费用申请',
+              onSelect: () => setDetail(false),
+            },
+            { key: 'detail', label: detailTitle },
+          ]
+        : [home, { key: 'requests', label: '费用申请' }]
+      : page.key === 'alerts'
+        ? [
+            home,
+            { key: 'messages', label: '消息中心' },
+            { key: 'approvals', label: '审批提醒' },
+            { key: 'unread', label: '未送达提醒' },
+          ]
+        : [home, { key: 'settings', label: '设置' }];
+  const path: HeaderPathProps | undefined =
+    headerDemo === 'empty'
+      ? { label: '面包屑', items: [] }
+      : headerDemo === 'title'
+        ? undefined
+        : { label: '面包屑', items: pathItems };
+  const title = (
+    <span role="heading" aria-level={1}>
+      {detail ? detailTitle : page.label}
+    </span>
+  );
+  const actionItems = [
+    ...(page.key === 'requests' && !detail
+      ? [{ key: 'detail', label: '打开详情', onSelect: () => setDetail(true) }]
+      : []),
+    {
+      key: 'help',
+      label: '审批规则',
+      onSelect: () => {
         help.current = document.activeElement as HTMLElement;
         setOpen(true);
-      } }]} />}
-    />}>
-    {page.key === 'requests' ? <Requests /> : (
+      },
+    },
+  ];
+  const header =
+    headerDemo === 'direct' ? (
+      <HeaderPath label="面包屑" items={pathItems} />
+    ) : (
+      <Header
+        title={title}
+        path={path}
+        actions={<HeaderNav label="页面操作" items={actionItems} />}
+      />
+    );
+  return (
+    <AppShell
+      items={items}
+      pathname={page.href}
+      brand="费用中心"
+      locale="zh-CN"
+      labels={{
+        open: '打开导航',
+        close: '关闭导航',
+        nav: '主导航',
+        collapse: '收起',
+        expand: '展开',
+        skip: '跳到正文',
+      }}
+      header={header}
+    >
+      {page.key === 'requests' ? (
+        <>
+          <div hidden={detail} style={{ height: '100%' }}>
+            <Requests />
+          </div>
+          {detail && (
+            <section className="preview-screen">
+              <Alert density="compact" tone="info">
+                研发部 · 林川 · ¥12,800.00 · 复核中
+              </Alert>
+            </section>
+          )}
+        </>
+      ) : (
       <section className="preview-screen">{page.key === 'settings' ? <Preferences /> : <Messages />}</section>
-    )}
+      )}
     <Sheet title="审批规则" open={open} onOpenChange={setOpen} closeLabel="关闭" onCloseAutoFocus={event => { event.preventDefault(); help.current?.focus(); }}>
       单笔费用达到 10,000 元时，部门审批通过后还需财务复核。
     </Sheet>
-  </AppShell>;
+    </AppShell>
+  );
 }
 
 createRoot(document.getElementById('root')!).render(location.pathname === '/authorize' ? <ConsentPreview /> : <Preview />);
