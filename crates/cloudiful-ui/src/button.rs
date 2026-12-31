@@ -1,6 +1,7 @@
-use rune::{El, Icon, IntoPressHandler};
+use rune::{El, Icon, IntoPressHandler, Side, el, row};
 use rune_kit::{
     Button, ButtonSkin, ButtonVariant, ControlSize, IconButton, IconButtonVariant, Kit, State,
+    glyphs,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,6 +18,61 @@ pub fn icon_button(icon: &'static Icon, label: impl Into<String>) -> IconButton 
     IconButton::new(icon)
         .label(label.into())
         .variant(IconButtonVariant::GhostMuted)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SplitDirection {
+    Up,
+    Down,
+}
+
+impl SplitDirection {
+    pub fn side(self) -> Side {
+        match self {
+            Self::Up => Side::Top,
+            Self::Down => Side::Bottom,
+        }
+    }
+}
+
+/// Use the same direction's `side()` when anchoring the menu to `menu_key`.
+pub fn split_button<M>(
+    k: &Kit,
+    action: ButtonBuilder,
+    menu_key: impl Into<String>,
+    menu_label: impl Into<String>,
+    direction: SplitDirection,
+    expanded: bool,
+    on_menu: impl IntoPressHandler<M>,
+) -> El {
+    let arrow = match direction {
+        SplitDirection::Up => &glyphs::CHEVRON_UP,
+        SplitDirection::Down => &glyphs::CHEVRON_DOWN,
+    };
+    let label = menu_label.into();
+    let height = 28.;
+    let radius = k.radius.lg;
+    let action = action
+        .build(k)
+        .min_w(60.)
+        .h(height)
+        .corners([radius, 0., 0., radius]);
+    let secondary = icon_button(arrow, &label)
+        .help(label)
+        .expanded(expanded)
+        .on_press(on_menu)
+        .variant(IconButtonVariant::Contrast)
+        .size_px(22., height)
+        .press_on_return(true)
+        .build(k)
+        .key(menu_key.into())
+        .corners([0., radius, radius, 0.])
+        .child(
+            el().absolute(0., 7.)
+                .size(1., 14.)
+                .fill(k.c.submit_icon.alpha(0.38)),
+        );
+    row().items_center().child(action).child(secondary)
 }
 
 pub struct ButtonBuilder {

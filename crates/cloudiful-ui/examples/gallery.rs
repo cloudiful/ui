@@ -3,8 +3,8 @@ mod record;
 
 use cloudiful_ui::{AnimationSpeed, SwitchMotion, ToastOverflow, ToastStack, password_toggle};
 use cloudiful_ui::{
-    BadgeTone, badge, field, heading, info_button, kit, primary, secondary, segmented_bar,
-    segmented_control, selection_card, settings_row, space, stepper,
+    BadgeTone, SplitDirection, badge, field, heading, info_button, kit, primary, secondary,
+    segmented_bar, segmented_control, selection_card, settings_row, space, split_button, stepper,
 };
 use cloudiful_ui::{ButtonKind, button, icon_button, secure_field};
 use cloudiful_ui::{
@@ -20,6 +20,7 @@ use std::time::Duration;
 struct Gallery {
     recording: Option<record::Recording>,
     count: usize,
+    toast_menu: bool,
     dark: bool,
     help: bool,
     draft: TextEdit,
@@ -180,25 +181,50 @@ fn controls(s: &Gallery, k: &rune_kit::Kit, dark: bool, overlays: &mut Vec<El>) 
     .on_pick(|s: &mut Gallery, i, _| s.speed = AnimationSpeed::from_tenths([0, 1, 10, 30][i]))
     .build(k);
 
+    const DIRECTION: SplitDirection = SplitDirection::Down;
+    if s.toast_menu {
+        let mut menu = col()
+            .key("toast-menu")
+            .role("menu")
+            .label("Add multiple toasts")
+            .focus_group()
+            .w(140.)
+            .padding(space::XS)
+            .fill(c.surface_raised)
+            .border(1., c.border_muted)
+            .radius(k.radius.lg)
+            .anchored("burst", DIRECTION.side(), rune::Align::End, 6.)
+            .anchored_flip(false)
+            .modal(true, |s: &mut Gallery| s.toast_menu = false)
+            .focus_return("burst");
+        for count in [2, 4] {
+            menu = menu.child(
+                button(ButtonKind::Ghost, format!("Add {count} toasts"))
+                    .key(format!("add-{count}"))
+                    .on_press(move |s: &mut Gallery| {
+                        s.toast_menu = false;
+                        for _ in 0..count {
+                            s.notify();
+                        }
+                    })
+                    .build(k)
+                    .w_full(),
+            );
+        }
+        overlays.push(menu);
+    }
     let toast_actions = row()
         .gap(space::SM)
         .flex_wrap()
-        .child(
-            primary("Add toast")
-                .key("add")
-                .on_press(|s: &mut Gallery| s.notify())
-                .build(k),
-        )
-        .child(
-            button(ButtonKind::Ghost, "Add four")
-                .key("burst")
-                .on_press(|s: &mut Gallery| {
-                    for _ in 0..4 {
-                        s.notify();
-                    }
-                })
-                .build(k),
-        )
+        .child(split_button(
+            k,
+            primary("Add toast").key("add").on_press(Gallery::notify),
+            "burst",
+            "Add multiple toasts",
+            DIRECTION,
+            s.toast_menu,
+            |s: &mut Gallery| s.toast_menu = true,
+        ))
         .child(
             button(ButtonKind::Danger, "Dismiss all")
                 .disabled(s.notices.items().is_empty())

@@ -273,7 +273,7 @@ fn elevation_for(t: Tokens) -> Elevation {
     elevation.overlay = vec![drop(8.0, 32.0, 0.18, t.dark), ring(t.line)];
     elevation.button_neutral.clear();
     elevation.button_contrast.clear();
-    elevation.elements.clear();
+    elevation.elements = vec![drop(1.0, 2.0, 0.12, t.dark)];
     elevation.switch_off = vec![ring(t.line)];
     elevation.switch_on = vec![];
     elevation.md = vec![drop(4.0, 12.0, 0.14, t.dark)];
@@ -342,10 +342,22 @@ pub fn kit(dark: bool) -> Kit {
         ..rune_kit::CheckboxColors::kit(&k)
     });
     k.metrics.switch_look = Some(rune_kit::SwitchLook::flat(&k));
+    k.metrics.segmented = Some(rune_kit::SegmentedMetrics {
+        height: 30.,
+        radius: k.radius.lg,
+        inset: 3.,
+        ..rune_kit::SegmentedMetrics::kit(&k)
+    });
     k.metrics.segmented_look = Some(rune_kit::SegmentedLook {
-        indicator_fill: t.active,
-        active_ink: t.accent,
-        ..rune_kit::SegmentedLook::flat(&k)
+        track_fill: t.ink.alpha(0.06),
+        track_border_width: 0.,
+        indicator_fill: if dark {
+            t.line.mix(t.muted, 0.05)
+        } else {
+            Color::WHITE
+        },
+        hover_fill: t.ink.alpha(0.05),
+        ..rune_kit::SegmentedLook::recessed(&k)
     });
     k.metrics.progress = Some(rune_kit::ProgressMetrics {
         border_width: 0.,
