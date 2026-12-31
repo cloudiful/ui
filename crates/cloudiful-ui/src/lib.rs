@@ -18,8 +18,8 @@ pub mod toast;
 
 pub use badge::{BadgeBuilder, BadgeTone, badge};
 pub use button::{
-    ButtonBuilder, ButtonKind, button, icon_button, primary, primary_button, secondary,
-    secondary_button,
+    ButtonBuilder, ButtonKind, SplitDirection, button, icon_button, primary, primary_button,
+    secondary, secondary_button, split_button,
 };
 pub use content::{
     avatar, card, empty_state, list_item, loading, progress_bar, scroll_bar, skeleton,
