@@ -198,8 +198,8 @@ fn palette_for(t: Tokens) -> Palette {
         border_base: t.line,
         border_strong: t.muted,
         border_focus: t.accent,
-        hover: t.line,
-        pressed: t.active,
+        hover: overlay(0.08),
+        pressed: overlay(0.14),
         contrast_hover: overlay(0.12),
         contrast_pressed: overlay(0.20),
         scrim: black.alpha(if t.dark { 0.55 } else { 0.35 }),
@@ -325,6 +325,11 @@ pub fn kit(dark: bool) -> Kit {
         .motion
         .hover_motion(rune::Spring::new(0.14, 0.), k.motion.control)
         .press_motion(rune::Spring::new(0.10, 0.), k.motion.control);
+    let mut buttons = rune_kit::ButtonMetrics::kit(&k);
+    buttons.small.height = 24.;
+    buttons.regular.height = 28.;
+    buttons.large.height = 32.;
+    k.metrics.button = Some(buttons);
     k.metrics.radio_look = Some(rune_kit::RadioLook {
         checked_fill: Some(t.accent),
         checked_border: Some(t.accent),
@@ -344,9 +349,10 @@ pub fn kit(dark: bool) -> Kit {
     k.metrics.switch_look = Some(rune_kit::SwitchLook::flat(&k));
     k.metrics.segmented = Some(rune_kit::SegmentedMetrics {
         height: 30.,
+        padding_x: 8.,
         radius: k.radius.lg,
         inset: 3.,
-        ..rune_kit::SegmentedMetrics::kit(&k)
+        gap: 3.,
     });
     k.metrics.segmented_look = Some(rune_kit::SegmentedLook {
         track_fill: t.ink.alpha(0.06),

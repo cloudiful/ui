@@ -43,68 +43,73 @@ impl Recording {
             tx.wake_after_key(WAKE, Duration::from_millis(self.next - ms));
             return false;
         }
-        let times = [500, 1500, 2200, 3100, 3800, 4400, 5600, 6200, 7100];
+        let times = [
+            400, 900, 1400, 1800, 2400, 2900, 3350, 3750, 4150, 5650, 6300, 6850, 7250, 7650,
+        ];
         while self.step < times.len() && ms >= times[self.step] {
             match self.step {
                 0 => {
                     s.toggle();
-                    s.password.set_revealed(true);
-                    s.draft = rune::TextEdit::new("Project backup");
                     s.include = true;
-                    s.folder = 1;
                     s.replace = true;
-                    s.zip = true;
-                    s.compression = 65.;
-                    s.notes = rune::TextEdit::new("Weekly snapshot");
-                    s.destination = 1;
-                    s.schedule = 1;
-                    s.help = true;
+                    s.archive_format.open();
                 }
                 1 => {
-                    s.password.set_revealed(false);
-                    s.reviewed = true;
+                    s.zip = true;
+                    s.archive_format.close();
+                }
+                2 => s.reload(),
+                3 => {
+                    s.step = 1;
+                    s.schedule = 1;
+                    s.tab = 1;
+                }
+                4 => {
+                    s.step = 2;
+                    s.tab = 2;
+                }
+                5 => {
+                    s.status = 1;
+                    s.folder = 1;
+                }
+                6 => {
+                    s.compression = 85.;
+                    s.destination = 1;
+                    s.folder = 2;
                     for key in ["folders-light", "folders-dark"] {
                         tx.scroll_to_y(key, 105.);
                     }
-                    s.notices.dismiss();
                 }
-                2 | 3 => {
-                    s.toggle();
-                    s.destination = self.step % 2;
-                    s.replace = s.destination == 1;
-                    if self.step == 2 {
-                        s.archive_format.open();
-                    } else {
-                        s.archive_format.close();
-                    }
-                    s.compression = if s.destination == 0 { 20. } else { 90. };
-                }
-                4 => {
-                    s.filter = rune::TextEdit::new("Downloads");
+                7 => s.filter = rune::TextEdit::new("Downloads"),
+                8 => {
+                    s.status = 2;
+                    s.reload();
                     s.notify();
                 }
-                5 => {
-                    for _ in 0..4 {
-                        s.notify();
-                    }
-                }
-                6 => {
-                    s.filter = rune::TextEdit::default();
-                    for key in ["folders-light", "folders-dark"] {
-                        tx.scroll_to_y(key, 0.);
-                    }
+                9 => {
+                    s.toast_menu = true;
                     s.notices.dismiss();
-                }
-                7 => {
-                    s.toggle();
-                    s.help = false;
-                    s.destination = 0;
+                    s.filter = rune::TextEdit::default();
+                    s.folder = 0;
+                    s.tab = 0;
                     s.schedule = 0;
+                    s.step = 0;
                 }
-                _ => {
-                    s.reset();
-                    s.password = cloudiful_ui::secure_edit("demo-only");
+                10 => {
+                    s.toast_menu = false;
+                    s.draft = rune::TextEdit::new("Project backup");
+                    s.notes = rune::TextEdit::new("Weekly snapshot");
                 }
+                11 => s.password.set_revealed(true),
+                12 => {
+                    s.help = true;
+                    s.toggle();
+                    s.include = false;
+                    s.replace = false;
+                    s.compression = 0.;
+                    s.destination = 0;
+                }
+                _ => s.password.set_revealed(false),
             }
             self.step += 1;
         }

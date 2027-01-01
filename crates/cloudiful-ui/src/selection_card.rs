@@ -93,10 +93,17 @@ impl SelectionCard {
             .size(look.dot_size, look.dot_size)
             .radius(look.dot_size / 2.)
             .fill(look.dot_fill.unwrap_or(c.text_contrast))
-            .scale(if self.selected { 1. } else { 0.35 })
+            .scale(if self.selected { 1. } else { 0.28 })
             .opacity(if self.selected { 1. } else { 0. })
-            .motion(k.motion.control)
-            .opacity_motion(k.motion.control);
+            .scale_motion(if self.selected {
+                rune::Spring::new(0.42, 0.65)
+            } else {
+                rune::Spring::new(0.34, 0.60)
+            })
+            .opacity_motion(rune::Curve::tween(
+                if self.selected { 0.10 } else { 0.22 },
+                rune::Easing::EASE_IN_OUT,
+            ));
         let indicator = el()
             .key("indicator")
             .size(look.size, look.size)
@@ -105,6 +112,8 @@ impl SelectionCard {
             .fill(if self.selected { accent } else { c.bg_base })
             .border(look.border_width, ring)
             .motion(k.motion.control)
+            .scale(if self.selected { 1.08 } else { 1. })
+            .scale_motion(rune::Spring::new(0.36, 0.58))
             .child(dot);
         let mut words = col().shrink().gap(space::XS).child(
             text(self.title)
@@ -140,7 +149,7 @@ impl SelectionCard {
         if self.disabled {
             root = root.opacity(0.5);
         } else {
-            root = k.apply_interaction_motion(root.hover_fill(c.surface_hover));
+            root = k.apply_interaction_motion(root.hover_fill(c.hover));
         }
         self.item.disabled(self.disabled).visual(root)
     }

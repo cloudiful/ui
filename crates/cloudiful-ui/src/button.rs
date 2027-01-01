@@ -57,7 +57,8 @@ pub fn split_button<M>(
         .min_w(60.)
         .h(height)
         .corners([radius, 0., 0., radius]);
-    let secondary = icon_button(arrow, &label)
+    let secondary = IconButton::from_el_with(move |ink| disclosure(arrow, 14., ink, expanded))
+        .label(&label)
         .help(label)
         .expanded(expanded)
         .on_press(on_menu)
@@ -73,6 +74,28 @@ pub fn split_button<M>(
                 .fill(k.c.submit_icon.alpha(0.38)),
         );
     row().items_center().child(action).child(secondary)
+}
+
+pub(crate) fn disclosure(arrow: &'static Icon, size: f32, ink: rune::Color, open: bool) -> El {
+    rune::icon(arrow, size)
+        .key("chevron")
+        .color(ink)
+        .rotate(if open { std::f32::consts::PI } else { 0. })
+        .rotate_motion(rune::Curve::tween(0.22, rune::Easing::EASE_IN_OUT))
+}
+
+pub fn menu_transition(menu: El, direction: SplitDirection) -> El {
+    let down = direction == SplitDirection::Down;
+    menu.origin(0.5, if down { 0. } else { 1. })
+        .transition(
+            rune::Transition::scale(0.94)
+                .combined(rune::Transition::offset(0., if down { -5. } else { 5. }))
+                .combined(rune::Transition::opacity()),
+        )
+        .transition_motion(
+            rune::Curve::tween(0.22, rune::Easing::EASE_OUT),
+            rune::Curve::tween(0.15, rune::Easing::EASE_IN),
+        )
 }
 
 pub struct ButtonBuilder {

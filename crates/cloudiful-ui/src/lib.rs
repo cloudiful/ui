@@ -18,15 +18,15 @@ pub mod toast;
 
 pub use badge::{BadgeBuilder, BadgeTone, badge};
 pub use button::{
-    ButtonBuilder, ButtonKind, SplitDirection, button, icon_button, primary, primary_button,
-    secondary, secondary_button, split_button,
+    ButtonBuilder, ButtonKind, SplitDirection, button, icon_button, menu_transition, primary,
+    primary_button, secondary, secondary_button, split_button,
 };
 pub use content::{
     avatar, card, empty_state, list_item, loading, progress_bar, scroll_bar, skeleton,
 };
 pub use field::{
-    FieldBuilder, checkbox, field, search_field, secure_edit, secure_field, select, slider,
-    text_area,
+    CheckboxBuilder, FieldBuilder, SelectBuilder, checkbox, field, search_field, secure_edit,
+    secure_field, select, slider, text_area,
 };
 pub use info_button::{InfoButton, info_button};
 pub use motion::{AnimationSpeed, ProgressMotion};

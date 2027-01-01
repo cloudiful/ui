@@ -44,13 +44,27 @@ pub fn list_item(k: &Kit, key: impl Into<String>, label: impl Into<String>, sele
         } else {
             k.c.surface_base
         })
-        .hover_fill(k.c.surface_hover)
+        .hover_fill(k.c.hover)
         .motion(k.motion.control)
+        .child(
+            el().key("selection")
+                .pin(Some(0.), Some(6.), None, Some(6.))
+                .w(3.)
+                .radius(1.5)
+                .fill(k.c.text_accent)
+                .scale_xy(1., if selected { 1. } else { 0.12 })
+                .scale_motion(rune::Spring::new(0.32, 0.15))
+                .opacity(if selected { 1. } else { 0. })
+                .opacity_motion(k.motion.control)
+                .a11y_hidden(),
+        )
 }
 
 pub fn empty_state(k: &Kit, message: impl Into<String>, key: impl Into<String>) -> El {
     text(message.into())
         .key(key.into())
+        .transition(rune::Transition::opacity())
+        .motion(k.motion.control)
         .font(k.ty.text_xsmall_medium)
         .color(k.c.text_muted)
         .w_full()

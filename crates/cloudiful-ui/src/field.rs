@@ -262,21 +262,156 @@ pub fn search_field(k: &Kit, edit: &TextEdit, label: impl Into<String>) -> Field
         .leading_icon(k.glyph.search)
 }
 
-pub fn checkbox(checked: bool, label: impl Into<String>) -> rune_kit::Checkbox {
-    rune_kit::Checkbox::new(checked).label(label.into()).wrap()
+pub struct CheckboxBuilder {
+    inner: rune_kit::Checkbox,
+    checked: bool,
+    disabled: bool,
+}
+
+pub fn checkbox(checked: bool, label: impl Into<String>) -> CheckboxBuilder {
+    CheckboxBuilder {
+        inner: rune_kit::Checkbox::new(checked).label(label.into()).wrap(),
+        checked,
+        disabled: false,
+    }
+}
+
+impl CheckboxBuilder {
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self.inner = self.inner.disabled(disabled);
+        self
+    }
+
+    pub fn on_toggle<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> Self {
+        self.inner = self.inner.on_toggle(f);
+        self
+    }
+
+    pub fn build(self, k: &Kit) -> El {
+        let mut root = self.inner.build(k);
+        if self.disabled {
+            return root;
+        }
+        // Keep Rune's label layout, focus ring and toggle semantics.
+        if let Some(mark) = root
+            .children
+            .iter_mut()
+            .find(|e| e.key_ref() == Some("control"))
+            .and_then(|control| {
+                control
+                    .children
+                    .iter_mut()
+                    .find(|e| e.key_ref() == Some("mark"))
+            })
+        {
+            let ink = k
+                .metrics
+                .checkbox
+                .unwrap_or_else(|| rune_kit::CheckboxColors::kit(k))
+                .mark;
+            let goal = if self.checked { 1.0_f32 } else { 0. };
+            *mark = rune::el().key("mark").size(10., 10.).shape_between_morph(
+                [],
+                goal,
+                rune::Spring::new(0.38, 0.),
+                |a, b, t| a + (b - a) * t,
+                move |_, pose, shape| {
+                    let p = pose.copied().unwrap_or(goal).clamp(0., 1.);
+                    if p == 0. {
+                        return shape;
+                    }
+                    let start = [1., 5.];
+                    let bend = [3.75, 7.75];
+                    let x = 1. + 8. * p;
+                    if x < bend[0] {
+                        shape.stroke([start, [x, start[1] + x - start[0]]], 1.65, ink)
+                    } else {
+                        shape.stroke([start, bend, [x, bend[1] - (x - bend[0])]], 1.65, ink)
+                    }
+                },
+            );
+        }
+        root
+    }
 }
 
 pub fn select(
     key: impl Into<String>,
     label: impl Into<String>,
     options: impl IntoIterator<Item = impl Into<rune_kit::SelectOption>>,
-) -> rune_kit::Select {
-    rune_kit::Select::options(key, options)
+) -> SelectBuilder {
+    let inner = rune_kit::Select::options(key, options)
         .label(label.into())
         .appearance(rune_kit::SelectAppearance::Field)
-        .control_size(rune_kit::ControlSize::Small)
+        .control_size(rune_kit::ControlSize::Regular)
         .press_on_return(true)
-        .popup_autofocus(true)
+        .popup_autofocus(true);
+    SelectBuilder { inner }
+}
+
+pub struct SelectBuilder {
+    inner: rune_kit::Select,
+}
+
+impl SelectBuilder {
+    pub fn current(mut self, id: Option<&str>) -> Self {
+        self.inner = self.inner.current(id);
+        self
+    }
+    pub fn width(mut self, width: f32) -> Self {
+        self.inner = self.inner.width(width);
+        self
+    }
+    pub fn max_height(mut self, height: f32) -> Self {
+        self.inner = self.inner.max_height(height);
+        self
+    }
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.inner = self.inner.disabled(disabled);
+        self
+    }
+    pub fn open_state<S: 'static>(
+        mut self,
+        state: &rune_kit::SelectState,
+        access: impl Fn(&mut S) -> &mut rune_kit::SelectState + 'static,
+    ) -> Self {
+        self.inner = self.inner.open_state(state, access);
+        self
+    }
+    pub fn on_choose<S: 'static>(
+        mut self,
+        choose: impl Fn(&mut S, &str, &mut Tx) + Clone + 'static,
+    ) -> Self {
+        self.inner = self.inner.on_choose(choose);
+        self
+    }
+    pub fn build(self, k: &Kit, overlays: &mut Vec<El>) -> El {
+        let start = overlays.len();
+        let mut trigger = self.inner.build(k, overlays);
+        let open = overlays.len() > start;
+        if open {
+            let menu = overlays.pop().unwrap();
+            overlays.push(crate::menu_transition(menu, crate::SplitDirection::Down));
+        }
+        if let Some(icon) = trigger
+            .children
+            .iter_mut()
+            .flat_map(|slot| &mut slot.children)
+            .find(|e| e.key_ref() == Some("chevron"))
+        {
+            *icon = crate::button::disclosure(
+                k.glyph.chevron_down,
+                k.metrics
+                    .select
+                    .unwrap_or_else(|| rune_kit::SelectMetrics::kit(k))
+                    .chevron,
+                k.c.icon_muted,
+                open,
+            );
+        }
+        trigger
+    }
 }
 
 pub fn slider(
